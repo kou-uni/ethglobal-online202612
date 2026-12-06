@@ -77,6 +77,7 @@ Built with Claude Code (Anthropic) as a pair programmer.
 - The team chose the idea, the scene and the rules (share / ask / refuse, revoke).
 - Claude Code drafted `README.md`, `docs/design.md`, and the first version of every file in `src/`, `scripts/` and `web/`. The team reviewed and ran them on Hedera testnet.
 - Planning artifacts are in `docs/design.md`.
+- Illustrations and the opening video were generated with Grok (xAI); prompts are in [`design/README.md`](design/README.md).
 
 ## Status
 
