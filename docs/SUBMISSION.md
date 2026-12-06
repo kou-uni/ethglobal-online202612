@@ -2,7 +2,7 @@
 
 > Draft by the team, 2026-12-06. Every number and tx ID below comes from a run on Hedera testnet.
 > Rule we follow: if it did not run, it is not written as done.
-> Partner-prize fields: Hedera is assumed to be a partner of this event — **check the prize list before pasting.**
+> Partner prize: **Hedera** (confirmed as a sponsor of this event, 2026-12-06).
 
 ---
 
@@ -131,5 +131,6 @@ make "pay per read" for a single sentence of a profile possible at all.
 ## Not yet done (before 02:00 JST)
 
 - [ ] Demo video: 2–4 min, real screens, our own voice (no TTS), show HashScan
-- [ ] Confirm the partner prize list and paste the fields above
+- [x] Hedera confirmed as sponsor — target Hedera
+- [ ] Paste the fields above into the form
 - [ ] minta: review and add your name/role
