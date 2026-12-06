@@ -136,6 +136,28 @@ illustrations, the logo, the cover image and the opening video clip; prompts are
 in design/README.md.
 ```
 
+## Track & Prize form — Hedera ($15,000)
+
+| field | value |
+|---|---|
+| Link to code | https://github.com/kou-uni/ethglobal-online202612/blob/10c27cd2d077df2f2d637f861055009ec65108fb/src/hedera.js#L16-L32 |
+| Ease of use | 8 / 10 |
+
+Why applicable:
+```
+Hedera is the payment rail of Sekisho: every time an AI agent reads one fact about a person, it pays that person in HBAR with a TransferTransaction, and the gate verifies the payment on the Mirror Node before opening anything.
+```
+
+More details:
+```
+On a 402, the agent sends a TransferTransaction (@hashgraph/sdk) to the owner with the memo "sekisho:<nonce>" from the quote, then retries with the transaction ID. The gate fetches /api/v1/transactions/{id} from the Mirror Node and accepts only if the result is SUCCESS, the owner is credited at least the quoted tinybar, the memo matches the quote, and the ID was never used before. Only then does it apply the owner's rule (share / ask / refuse). The memo binds a payment to one quote, so no payment-intent database is needed. Low fees and seconds-level finality are what make paying 0.01 HBAR for one sentence of a profile workable. Real testnet run: https://hashscan.io/testnet/transaction/0.0.11761183%401796554825.495226588 . The agent side is scripts/agent.js (TransferTransaction at line 17).
+```
+
+Feedback for the sponsor:
+```
+1) The SDK prints transaction IDs as 0.0.x@seconds.nanos while the Mirror Node REST API expects 0.0.x-seconds-nanos; a converter in the SDK or one line in the REST docs would save time. 2) Right after the SDK receipt, the Mirror Node returns 404 for a few seconds; a documented typical lag or a "wait for mirror" helper would help anyone verifying payments. 3) The portal shows the ECDSA key in DER and hex side by side, and it was not obvious which one PrivateKey.fromString* expects; we ended up accepting both. 4) "Pay, then retry with the transaction ID" (HTTP 402) fits Hedera very well thanks to the memo field and the free Mirror Node; an official example would make it a standard pattern for agent payments.
+```
+
 ## Partner prize: Hedera — how we used it
 
 ```
