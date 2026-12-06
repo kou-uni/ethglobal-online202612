@@ -250,7 +250,7 @@ No one can pay past a 'no.'""",
 s = slide()
 mark(s)
 text(s, 0.8, 0.6, 4, 1, ["Team"], size=54)
-text(s, 0, 1.55, 13.333, 0.8, [[("we are ", INK), ("uni**", GOLD2), ("(ウニ)", INK)]], size=40, align=PP_ALIGN.CENTER)
+text(s, 0, 1.55, 13.333, 0.8, [[("we are ", INK), ("yohaku", GOLD2)]], size=40, align=PP_ALIGN.CENTER)
 for x, name in ((3.75, "nana"), (6.85, "kou")):
     ph = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(2.65), Inches(2.75), Inches(2.75))
     ph.fill.solid()
@@ -259,8 +259,8 @@ for x, name in ((3.75, "nana"), (6.85, "kou")):
     ph.shadow.inherit = False
     text(s, x, 3.75, 2.75, 0.5, [[("photo", MUTED)]], size=20, align=PP_ALIGN.CENTER, bold=False)
     text(s, x, 5.6, 2.75, 0.9, [[(name, INK)]], size=48, align=PP_ALIGN.CENTER)
-notes(s, "We're team uni — nana and kou. We built Sekisho from scratch at this event.",
-      "私たちはチームuni、nanaとkouです。Sekishoはこのイベント中にゼロから作りました。")
+notes(s, "We're team yohaku — nana and kou. We built Sekisho from scratch at this event.",
+      "私たちはチームyohaku、nanaとkouです。Sekishoはこのイベント中にゼロから作りました。")
 
 # 12 · closing, like "AI works. You breathe."
 s = slide()
