@@ -41,3 +41,4 @@ if (r.code === 202) {
   }
 }
 say(r.body.answer ? `got it: "${r.body.answer}"` : `${r.body.status}${r.body.message ? " — " + r.body.message : ""}${r.body.reason ? " — " + r.body.reason : ""}`);
+process.exit(0); // the Hedera SDK keeps sockets open after close()

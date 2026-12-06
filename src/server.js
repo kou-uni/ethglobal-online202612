@@ -3,12 +3,19 @@
 import http from "node:http";
 import fs from "node:fs";
 import crypto from "node:crypto";
-import { loadSealed, openTopic } from "./vault.js";
+import { spawn } from "node:child_process";
+import { loadSealed, openTopic, sealProfile } from "./vault.js";
 import { verifyPayment, balanceTinybar, hashscan } from "./hedera.js";
 
 const PORT = Number(process.env.PORT || 8811);
+const HOST = process.env.HOST || "127.0.0.1"; // hosted: HOST=0.0.0.0
+// Hosted demo: visitors can send the demo agent from the page. It pays real testnet HBAR
+// from AGENT_ID, so it runs one at a time and at most DEMO_PER_HOUR times an hour.
+const DEMO = Boolean(process.env.AGENT_ID && process.env.AGENT_KEY && process.env.DEMO_BUTTONS === "1");
+const DEMO_PER_HOUR = Number(process.env.DEMO_PER_HOUR || 60);
 const OWNER_ID = process.env.OWNER_ID;
-const PROFILE_KEY = process.env.PROFILE_KEY;
+// Hosted demo (PROFILE_KEY_EPHEMERAL=1): a fresh key per boot; the example profile is re-sealed with it.
+const PROFILE_KEY = process.env.PROFILE_KEY || (process.env.PROFILE_KEY_EPHEMERAL === "1" ? crypto.randomBytes(32).toString("hex") : undefined);
 const MOCK = process.env.MOCK_PAY === "1"; // local UI work only: accepts fake "mock-" payments
 const ROOT = new URL("..", import.meta.url).pathname;
 const STATE_PATH = `${ROOT}data/state.json`;
@@ -17,6 +24,9 @@ if (!PROFILE_KEY) throw new Error("PROFILE_KEY missing. Run: npm run setup");
 if (!OWNER_ID && !MOCK) throw new Error("OWNER_ID missing. Put your Hedera testnet account in .env (or MOCK_PAY=1)");
 
 const policy = JSON.parse(fs.readFileSync(`${ROOT}policy.json`, "utf8"));
+fs.mkdirSync(`${ROOT}data`, { recursive: true });
+if (!fs.existsSync(`${ROOT}data/profile.sealed.json`) || process.env.PROFILE_KEY_EPHEMERAL === "1") // fresh host: seal the example profile
+  fs.writeFileSync(`${ROOT}data/profile.sealed.json`, JSON.stringify(sealProfile(JSON.parse(fs.readFileSync(`${ROOT}profile.example.json`, "utf8")), PROFILE_KEY)));
 const sealed = loadSealed(`${ROOT}data/profile.sealed.json`);
 const state = fs.existsSync(STATE_PATH)
   ? JSON.parse(fs.readFileSync(STATE_PATH, "utf8"))
@@ -24,6 +34,12 @@ const state = fs.existsSync(STATE_PATH)
 const quotes = new Map(); // nonce -> { agent, topic, price, expires }
 // What the owner's screen animates: the request that is going through the gate right now.
 let live = null, seq = 0;
+const DEMO_AGENTS = [
+  { agent: "Trip Planner", topic: "travel" },
+  { agent: "Shop Bot", topic: "budget" },
+  { agent: "Health Ads", topic: "health" },
+];
+let demoBusy = false; const demoRuns = [];
 const setLive = (o) => { live = { ...live, ...o, at: Date.now() }; };
 const save = () => fs.writeFileSync(STATE_PATH, JSON.stringify(state, null, 2));
 
@@ -129,7 +145,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && url.pathname === "/api/state") {
       const balance = OWNER_ID ? await balanceTinybar(OWNER_ID).catch(() => null) : null;
       return send(res, 200, {
-        owner: OWNER_ID || null, mock: MOCK, balance,
+        owner: OWNER_ID || null, mock: MOCK, balance, demo: DEMO ? DEMO_AGENTS : null, demoBusy,
         policy: Object.fromEntries(Object.entries(policy).map(([k, v]) => [k, { ...v }])),
         revoked: state.revoked, live,
         events: state.events.slice(0, 50).map((e) => ({ ...e, receipt: e.txId && !e.mock ? hashscan(e.txId) : null })),
@@ -151,6 +167,22 @@ const server = http.createServer(async (req, res) => {
       save();
       return send(res, 200, { ok: true, revoked: state.revoked });
     }
+    if (req.method === "POST" && url.pathname === "/api/demo") {
+      if (!DEMO) return send(res, 404, { error: "demo buttons are off" });
+      const { agent, topic } = await readBody(req);
+      if (!DEMO_AGENTS.some((d) => d.agent === agent && d.topic === topic)) return send(res, 400, { error: "unknown demo" });
+      const now = Date.now();
+      while (demoRuns.length && now - demoRuns[0] > 3600e3) demoRuns.shift();
+      if (demoBusy) return send(res, 409, { error: "an agent is already at the gate" });
+      if (demoRuns.length >= DEMO_PER_HOUR) return send(res, 429, { error: "demo limit for this hour reached" });
+      demoBusy = true; demoRuns.push(now);
+      const child = spawn(process.execPath, [`${ROOT}scripts/agent.js`, agent, topic], {
+        env: { ...process.env, GATE_URL: `http://127.0.0.1:${PORT}` }, stdio: ["ignore", "inherit", "inherit"],
+      });
+      const kill = setTimeout(() => child.kill(), 150e3); // ask-me waits up to 2 min for the owner
+      child.on("exit", () => { demoBusy = false; clearTimeout(kill); });
+      return send(res, 202, { ok: true });
+    }
     if (req.method === "POST" && url.pathname === "/api/reset") {
       Object.assign(state, { events: [], revoked: [], usedTx: [] });
       live = null;
@@ -163,6 +195,6 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, "127.0.0.1", () =>
-  console.log(`Sekisho gate on http://127.0.0.1:${PORT}  owner=${OWNER_ID || "-"}${MOCK ? "  [MOCK PAYMENTS]" : ""}`)
+server.listen(PORT, HOST, () =>
+  console.log(`Sekisho gate on http://${HOST}:${PORT}  owner=${OWNER_ID || "-"}${MOCK ? "  [MOCK PAYMENTS]" : ""}`)
 );

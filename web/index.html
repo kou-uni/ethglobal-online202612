@@ -57,6 +57,7 @@ button.yes{border-color:var(--ok);color:var(--ok)}button.no{border-color:var(--n
 .result .actions{display:inline-flex;margin-left:12px;vertical-align:middle}
 .idle{color:var(--muted);font-size:18px;padding:6px 0}
 @media (max-width:760px){.steps{grid-template-columns:1fr}.who div{font-size:16px}}
+.try{display:none;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 14px}.try.on{display:flex}.try b{color:var(--gold2);margin-right:4px}.try button:disabled{opacity:.4;cursor:default}.try small{color:var(--muted,#999)}
 .new{animation:flash 1.2s ease-out}@keyframes flash{from{background:color-mix(in srgb,var(--accent) 18%,var(--card))}}
 </style>
 </head>
@@ -69,6 +70,7 @@ button.yes{border-color:var(--ok);color:var(--ok)}button.no{border-color:var(--n
     </div>
     <div class="wallet"><b id="earned">0 ℏ</b><small id="reads">earned from agents</small><small id="owner">Hedera testnet</small></div>
   </header>
+  <div class="try" id="try"></div>
   <section class="live" id="live">
     <h2>At the gate now</h2>
     <div class="scene">
@@ -100,8 +102,19 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const hbar=t=>(t/1e8).toLocaleString(undefined,{maximumFractionDigits:4})+" ℏ";
 let seen=new Set(),first=true;
 async function api(p,b){return (await fetch(p,b?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}:{})).json()}
+const TRY={travel:"Trip Planner asks your travel taste (share)",budget:"Shop Bot asks your budget (ask me)",health:"Health Ads asks your health (refuse)"};
+let tryKey="";
+function tryRender(s){
+  const el=document.getElementById("try");
+  if(!s.demo){el.className="try";return}
+  const key=JSON.stringify([s.demo,s.demoBusy]);if(key===tryKey)return;tryKey=key;
+  el.className="try on";
+  el.innerHTML='<b>Try it — send an agent:</b>'+s.demo.map(d=>`<button data-a="${esc(d.agent)}" data-t="${esc(d.topic)}" ${s.demoBusy?"disabled":""}>${esc(TRY[d.topic]||d.agent)}</button>`).join("")+`<small>${s.demoBusy?"an agent is at the gate…":"real HBAR on Hedera testnet · revoke an agent below, then send it again"}</small>`;
+  el.querySelectorAll("button").forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await api("/api/demo",{agent:b.dataset.a,topic:b.dataset.t});if(r.error)alert(r.error)});
+}
 async function tick(){
   const s=await api("/api/state");ownerId=s.owner||"0.0.mock";liveRender(s.live);
+  tryRender(s);
   document.getElementById("mock").innerHTML=s.mock?'<span class="mock">MOCK PAYMENTS</span>':"";
   const paid=s.events.filter(e=>e.amount);
   document.getElementById("earned").textContent=hbar(paid.reduce((t,e)=>t+e.amount,0));
