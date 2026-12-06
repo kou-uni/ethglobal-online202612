@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sekisho — recording stage</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+.wrap{display:grid;grid-template-columns:760px 1fr;height:100vh}
+.term{background:#0c0c0c;color:#e6e6e6;font:22px/1.5 ui-monospace,Menlo,monospace;padding:28px 26px;overflow:hidden;border-right:1px solid #222;display:flex;flex-direction:column}
+.bar{display:flex;gap:8px;margin-bottom:18px}.bar i{width:13px;height:13px;border-radius:50%;background:#444}
+.bar i:nth-child(1){background:#ff5f57}.bar i:nth-child(2){background:#febc2e}.bar i:nth-child(3){background:#28c840}
+.bar span{margin-left:12px;color:#888;font-size:16px}
+#log{white-space:pre-wrap;overflow-wrap:anywhere;flex:1;overflow:hidden}
+.cmd{color:#8fc79a}
+.paid{color:#f1d48a}.got{color:#8fc79a}.bad{color:#e2705e}.dim{color:#888}
+.cursor{display:inline-block;width:12px;height:24px;background:#e6e6e6;vertical-align:text-bottom;animation:b 1s steps(1) infinite}
+@keyframes b{50%{opacity:0}}
+.dash{position:relative;overflow:hidden}
+/* dashboard at 0.8x so its live panel, history and agents all fit in 1080 px */
+.dash iframe{border:0;width:1450px;height:1350px;transform:scale(.8);transform-origin:0 0;background:#000}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="term">
+    <div class="bar"><i></i><i></i><i></i><span>outside agent — Hedera testnet</span></div>
+    <div id="log"></div>
+  </div>
+  <div class="dash"><iframe id="dash" src="http://127.0.0.1:8811/"></iframe></div>
+</div>
+<script>
+const log = document.getElementById("log");
+const cur = () => { document.querySelectorAll(".cursor").forEach(c => c.remove()); const c = document.createElement("span"); c.className = "cursor"; log.appendChild(c); };
+const add = (html) => { document.querySelectorAll(".cursor").forEach(c => c.remove()); const d = document.createElement("div"); d.innerHTML = html; log.appendChild(d); while (log.scrollHeight > log.clientHeight && log.children.length > 1) log.removeChild(log.firstChild); cur(); return d; };
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const tone = (l) => /paid on Hedera/.test(l) ? "paid" : /got it/.test(l) ? "got" : /revoked|refused|declined|rejected/.test(l) ? "bad" : /price:|deciding/.test(l) ? "" : "dim";
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// typed like a person, then the real process runs
+window.run = async (agent, topic) => {
+  const cmd = `npm run agent -- "${agent}" ${topic}`;
+  const line = add(`<span class="cmd">$ </span>`);
+  for (const ch of cmd) { line.insertAdjacentText("beforeend", ch); await sleep(45); }
+  await sleep(400);
+  return new Promise((done) => {
+    const es = new EventSource(`/run?agent=${encodeURIComponent(agent)}&topic=${encodeURIComponent(topic)}`);
+    es.addEventListener("line", (e) => { const l = JSON.parse(e.data); if (l.trim()) add(`<span class="${tone(l)}">${esc(l)}</span>`); });
+    es.addEventListener("done", () => { es.close(); add(""); done(); });
+  });
+};
+window.clearLog = () => { log.innerHTML = ""; cur(); };
+cur();
+</script>
+</body>
+</html>

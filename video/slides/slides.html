@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sekisho — video slides</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* 4 slides, 1920x1080 each. render.js screenshots #s1..#s4. Same palette as docs/index.html */
+:root{--ink:#efe6d2;--muted:#a8997a;--gold:#d8b25a;--gold2:#f1d48a;--shu:#d2492f;--ok:#8fc79a;--line:#3b3222}
+*{box-sizing:border-box;margin:0}
+body{background:#000;font-family:"Noto Serif JP","Hiragino Mincho ProN",serif;color:var(--ink)}
+.slide{width:1920px;height:1080px;position:relative;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 0%,#1d140b 0%,#000 62%);display:flex;align-items:center;padding:0 150px}
+.mark{position:absolute;left:72px;bottom:62px;font-size:26px;letter-spacing:.2em;color:var(--gold)}
+.mark span{color:var(--shu)}
+.text{flex:1;position:relative;z-index:1}
+.art{width:640px;height:640px;mix-blend-mode:lighten;flex:none}
+h1{font-size:96px;line-height:1.15;font-weight:700;color:var(--gold2);letter-spacing:.01em}
+h2{font-size:44px;font-weight:400;color:var(--muted);margin-top:36px}
+.list{list-style:none;padding:0;margin-top:20px}
+.list li{font-size:58px;line-height:1.25;padding:18px 0;display:flex;gap:34px;align-items:baseline}
+.list b{color:var(--shu);font-size:54px;width:60px;flex:none}
+.kicker{font-size:30px;letter-spacing:.32em;color:var(--gold);text-transform:uppercase;margin-bottom:26px}
+.tag{font-size:48px;line-height:1.3;color:var(--gold2);font-weight:600}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:56px}
+.three b{display:block;font-size:46px;color:var(--gold2)}
+.three small{display:block;font-size:30px;color:var(--muted);margin-top:8px}
+.three .r b span{color:var(--ok)}
+.close h1{font-size:110px}
+.foot{margin-top:56px;font-size:32px;line-height:1.7;color:var(--muted)}
+.foot b{color:var(--ink);font-weight:600}
+.urls{margin-top:40px;font-family:ui-monospace,Menlo,monospace;font-size:28px;color:var(--gold)}
+.ph{flex-direction:column;justify-content:center;align-items:flex-start;gap:26px}
+.ph .kicker{color:var(--shu)}
+.ph h1{font-size:76px}
+.ph p{font-size:38px;line-height:1.5;color:var(--muted);max-width:1500px}
+.ph code{font-family:ui-monospace,Menlo,monospace;color:var(--gold);font-size:34px}
+</style>
+</head>
+<body>
+
+<!-- 1 · the question -->
+<section class="slide" id="s1">
+  <div class="text">
+    <h1>Your AI<br>knows you.</h1>
+    <h2>Who else gets to read it?</h2>
+  </div>
+  <img class="art" src="../../docs/assets/you-misu.jpg" alt="">
+  <div class="mark">SEKISHO <span>関所</span></div>
+</section>
+
+<!-- 2 · what happens today -->
+<section class="slide" id="s2">
+  <div class="text">
+    <div class="kicker">Today</div>
+    <ul class="list">
+      <li><b>✕</b>You can't see who read it</li>
+      <li><b>✕</b>You don't get paid</li>
+      <li><b>✕</b>You can't take it back</li>
+    </ul>
+  </div>
+  <div style="display:flex;flex:none;gap:0;margin-right:-40px">
+    <img class="art" style="width:400px;height:400px" src="../../docs/assets/agent-courier.jpg" alt="">
+    <img class="art" style="width:400px;height:400px;margin-left:-60px" src="../../docs/assets/agent-merchant.jpg" alt="">
+  </div>
+  <div class="mark">SEKISHO <span>関所</span></div>
+</section>
+
+<!-- 3 · the gate -->
+<section class="slide" id="s3">
+  <div class="text">
+    <div class="kicker">Sekisho · 関所</div>
+    <div class="tag">Get paid when AI agents read about you —<br>only what you allow, revocable anytime.</div>
+    <div class="three">
+      <div><b>Pay per read</b><small>HBAR on Hedera,<br>verified every time</small></div>
+      <div class="r"><b>Your rule</b><small>share · ask me · refuse</small></div>
+      <div><b>Revoke</b><small>one tap, anytime</small></div>
+    </div>
+  </div>
+  <img class="art" style="width:470px;height:470px;margin-left:30px" src="../../docs/assets/gate.jpg" alt="">
+  <div class="mark">SEKISHO <span>関所</span></div>
+</section>
+
+<!-- 4 · closing -->
+<section class="slide close" id="s4">
+  <div class="text">
+    <h1>Pay per read.<br>Revoke anytime.</h1>
+    <div class="foot">
+      <b>Not yet</b> — agent identity is self-declared.<br>
+      <b>Next</b> — find the gate through ENS.
+    </div>
+    <div class="urls">github.com/kou-uni/ethglobal-online202612<br>kou-uni.github.io/ethglobal-online202612</div>
+  </div>
+  <img class="art" style="width:520px;height:520px;filter:contrast(1.25)" src="../../design/brand/logo-tight.jpg" alt="">
+  <div class="mark">ETHGlobal Agentic Markets · Hedera</div>
+</section>
+
+<!-- placeholders for the real-screen takes (replaced by video/clips/gate-N.mov) -->
+<section class="slide ph" id="p3">
+  <div class="kicker">Placeholder · real screen 1</div>
+  <h1>Trip Planner asks → 402 → pays on Hedera → shared</h1>
+  <p>Left: terminal running <code>./scripts/demo.sh</code> step 1. Right: dashboard <code>127.0.0.1:8811</code>.<br>Drop the take in as <code>video/clips/gate-1.mov</code></p>
+</section>
+<section class="slide ph" id="p5">
+  <div class="kicker">Placeholder · real screen 2</div>
+  <h1>Shop Bot asks budget → "ask me" → Deny</h1>
+  <p><code>demo.sh</code> step 2, then tap <b>Deny</b> on the dashboard.<br>Drop the take in as <code>video/clips/gate-2.mov</code></p>
+</section>
+<section class="slide ph" id="p6">
+  <div class="kicker">Placeholder · real screen 3</div>
+  <h1>Revoke Trip Planner → asks again → 403</h1>
+  <p>Tap <b>Revoke</b>, then <code>demo.sh</code> step 3.<br>Drop the take in as <code>video/clips/gate-3.mov</code></p>
+</section>
+
+</body>
+</html>
