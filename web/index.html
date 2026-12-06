@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sekisho</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="/assets/logo.jpg">
 <style>
 :root{--bg:#000;--card:#0f0b07;--ink:#efe6d2;--muted:#a8997a;--line:#3b3222;--accent:#d8b25a;--gold2:#f1d48a;--shu:#d2492f;
 --ok:#8fc79a;--warn:#e7b85a;--no:#e2705e;--chip:#1a140a}
@@ -57,7 +57,24 @@ button.yes{border-color:var(--ok);color:var(--ok)}button.no{border-color:var(--n
 .result .actions{display:inline-flex;margin-left:12px;vertical-align:middle}
 .idle{color:var(--muted);font-size:18px;padding:6px 0}
 @media (max-width:760px){.steps{grid-template-columns:1fr}.who div{font-size:16px}}
-.try{display:none;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 14px}.try.on{display:flex}.try b{color:var(--gold2);margin-right:4px}.try button:disabled{opacity:.4;cursor:default}.try small{color:var(--muted,#999)}
+.try{display:none;margin:0 0 18px}.try.on{display:block}
+.try .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.try .head b{color:var(--gold2);font-size:20px}.try .head small{color:var(--muted)}
+.prog{height:6px;background:var(--chip);border-radius:9px;overflow:hidden;margin:0 0 12px}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--gold2));transition:width .6s}
+.ms{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:760px){.ms{grid-template-columns:1fr}}
+.m{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;transition:border-color .4s,box-shadow .4s}
+.m .n{font-size:13px;letter-spacing:.12em;color:var(--accent);text-transform:uppercase}
+.m h3{margin:0;font-size:20px;color:var(--ink)}.m p{margin:0;color:var(--muted);font-size:15px;line-height:1.45;flex:1}
+.m button{align-self:flex-start;margin-top:4px}.m button:disabled{opacity:.4;cursor:default}
+.m.next{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 0 24px -6px var(--accent)}
+.m.done{border-color:#3d5a43}.m.done .n{color:var(--ok)}.m.done h3::after{content:"  ✓";color:var(--ok)}
+.extra{margin-top:10px;color:var(--muted);font-size:15px}.extra button{padding:4px 12px;font-size:15px;margin-left:6px}
+.win{display:none;margin-top:12px;padding:14px 18px;border:1px solid var(--accent);border-radius:6px;background:linear-gradient(90deg,#1e1608,#0f0b07)}
+.win.on{display:block;animation:flash 1.2s ease-out}.win b{color:var(--gold2);font-size:20px}.win a{color:var(--accent)}
+.toast{white-space:nowrap;position:fixed;left:50%;top:18px;transform:translateX(-50%);background:#0f1a12;border:1px solid var(--ok);color:var(--ok);font-weight:700;font-size:22px;padding:8px 22px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .3s,top .3s;z-index:9}
+.toast.on{opacity:1;top:28px}
+h1 img{height:34px;vertical-align:-5px;margin-right:10px;border-radius:4px}
 .new{animation:flash 1.2s ease-out}@keyframes flash{from{background:color-mix(in srgb,var(--accent) 18%,var(--card))}}
 </style>
 </head>
@@ -65,12 +82,12 @@ button.yes{border-color:var(--ok);color:var(--ok)}button.no{border-color:var(--n
 <main>
   <header>
     <div>
-      <h1>Sekisho <span id="mock"></span></h1>
+      <h1><img src="/assets/logo.jpg" alt="">Sekisho <span id="mock"></span></h1>
       <p class="sub">The gate in front of everything your AI companion knows about you.</p>
     </div>
     <div class="wallet"><b id="earned">0 ℏ</b><small id="reads">earned from agents</small><small id="owner">Hedera testnet</small></div>
   </header>
-  <div class="try" id="try"></div>
+  <div class="try" id="try"></div><div class="toast" id="toast"></div>
   <section class="live" id="live">
     <h2>At the gate now</h2>
     <div class="scene">
@@ -102,15 +119,32 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const hbar=t=>(t/1e8).toLocaleString(undefined,{maximumFractionDigits:4})+" ℏ";
 let seen=new Set(),first=true;
 async function api(p,b){return (await fetch(p,b?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}:{})).json()}
-const TRY={travel:"Trip Planner asks your travel taste (share)",budget:"Shop Bot asks your budget (ask me)",health:"Health Ads asks your health (refuse)"};
-let tryKey="";
+const MISSIONS=[
+  {n:"Mission 1",h:"Sell one fact",p:"Trip Planner pays 0.01 ℏ on Hedera for your travel taste. Your rule is share: only that one drawer opens.",btn:"Send Trip Planner",run:{agent:"Trip Planner",topic:"travel"},done:e=>e.some(x=>x.agent==="Trip Planner"&&x.status==="answered")},
+  {n:"Mission 2",h:"Make it ask you",p:"Shop Bot pays 0.05 ℏ for your budget. Your rule is ask me: you decide with Allow or Deny below.",btn:"Send Shop Bot",run:{agent:"Shop Bot",topic:"budget"},done:e=>e.some(x=>x.agent==="Shop Bot"&&(x.status==="declined"||x.status==="approved"))},
+  {n:"Mission 3",h:"Lock an agent out",p:"Revoke Trip Planner and send it again. It is stopped before any price: nobody pays past your no.",btn:"Revoke & send again",run:{agent:"Trip Planner",topic:"travel",revoke:true},done:e=>e.some(x=>x.status==="revoked")},
+];
+let tryKey="",lastEarned=null;
+function toast(t){const el=document.getElementById("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),2200)}
 function tryRender(s){
   const el=document.getElementById("try");
+  const earned=s.events.filter(e=>e.amount).reduce((t,e)=>t+e.amount,0);
+  if(lastEarned!==null&&earned>lastEarned)toast(`+${hbar(earned-lastEarned)} to you`);lastEarned=earned;
   if(!s.demo){el.className="try";return}
-  const key=JSON.stringify([s.demo,s.demoBusy]);if(key===tryKey)return;tryKey=key;
+  const done=MISSIONS.map(m=>m.done(s.events)),k=done.filter(Boolean).length,next=done.indexOf(false);
+  const pend=s.events.some(e=>e.status==="pending");
+  const key=JSON.stringify([done,s.demoBusy,pend]);if(key===tryKey)return;tryKey=key;
+  const rx=s.events.find(e=>e.receipt);
   el.className="try on";
-  el.innerHTML='<b>Try it — send an agent:</b>'+s.demo.map(d=>`<button data-a="${esc(d.agent)}" data-t="${esc(d.topic)}" ${s.demoBusy?"disabled":""}>${esc(TRY[d.topic]||d.agent)}</button>`).join("")+`<small>${s.demoBusy?"an agent is at the gate…":"real HBAR on Hedera testnet · revoke an agent below, then send it again"}</small>`;
-  el.querySelectorAll("button").forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await api("/api/demo",{agent:b.dataset.a,topic:b.dataset.t});tryKey="";if(r.error)alert(r.error)});
+  el.innerHTML=`<div class="head"><b>Be the gatekeeper — ${k} / 3</b><small>${s.demoBusy?(pend?"Shop Bot is waiting for you — tap Allow or Deny below":"an agent is at the gate…"):"every payment is real HBAR on Hedera testnet"}</small></div>
+  <div class="prog"><i style="width:${k/3*100}%"></i></div>
+  <div class="ms">${MISSIONS.map((m,i)=>`<div class="m ${done[i]?"done":i===next?"next":""}"><div class="n">${m.n}</div><h3>${m.h}</h3><p>${m.p}</p><button data-i="${i}" ${s.demoBusy?"disabled":""}>${done[i]?"Again":m.btn}</button></div>`).join("")}</div>
+  <div class="extra">Also try: <button data-x="health" ${s.demoBusy?"disabled":""}>Health Ads asks your health (refuse)</button> <button data-reset ${s.demoBusy?"disabled":""}>Start over</button></div>
+  <div class="win ${k===3?"on":""}"><b>Gatekeeper ✓</b> — you sold a fact, made a paying agent wait for your answer, and locked one out for free. ${rx?`<a href="${rx.receipt}" target="_blank" rel="noopener">See your last payment on HashScan →</a>`:""}</div>`;
+  const go=async(run)=>{tryKey="";await api("/api/revoke",run.revoke?{agent:run.agent}:{agent:run.agent,restore:true});const r=await api("/api/demo",{agent:run.agent,topic:run.topic});tryKey="";if(r.error)alert(r.error);if(run.topic==="budget"||innerWidth<760)setTimeout(()=>document.getElementById("live").scrollIntoView({behavior:"smooth",block:"start"}),300)};
+  el.querySelectorAll("button[data-i]").forEach(b=>b.onclick=()=>{b.disabled=true;const m=MISSIONS[b.dataset.i];go(done[b.dataset.i]&&m.run.revoke?{...m.run}:m.run)});
+  el.querySelector("button[data-x]").onclick=e=>{e.target.disabled=true;go({agent:"Health Ads",topic:"health"})};
+  el.querySelector("button[data-reset]").onclick=async()=>{await api("/api/reset",{});tryKey="";lastEarned=null;tick()};
 }
 async function tick(){
   const s=await api("/api/state");ownerId=s.owner||"0.0.mock";liveRender(s.live);
