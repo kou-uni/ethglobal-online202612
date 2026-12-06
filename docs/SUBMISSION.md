@@ -127,11 +127,13 @@ design/README.md.
 How AI tools were used:
 
 ```
-Claude Code (Anthropic) was our pair programmer: it drafted the first version of the gate,
-the agent script, the dashboard, the landing-page animation, the README and this submission
-text. We chose the idea, the rules (share / ask / refuse, revoke) and the demo scene, and we
-reviewed every file and ran it end to end on Hedera testnet. Grok (xAI) generated the
-illustrations and the opening video clip; prompts are summarized in design/README.md.
+Claude Code (Anthropic) was our pair programmer. It drafted the first version of the gate
+server (402 quote, Hedera payment verification via the Mirror Node, share / ask / refuse
+rules, revoke), the paying agent script, the owner dashboard, the landing-page animation,
+the README and the submission text. We chose the idea, the rules and the demo scene,
+reviewed every file, and ran it end to end on Hedera testnet. Grok (xAI) generated the
+illustrations, the logo, the cover image and the opening video clip; prompts are summarized
+in design/README.md.
 ```
 
 ## Partner prize: Hedera — how we used it
