@@ -266,17 +266,14 @@ notes(s, "We're team uni — nana and kou. We built Sekisho from scratch at this
 s = slide()
 img(s, LOGO, 5.47, 0.75, 2.4)
 text(s, 0, 3.35, 13.333, 1.9, [[("Pay per read.", GOLD2)], [("Revoke anytime.", INK)]], size=60, align=PP_ALIGN.CENTER)
-text(s, 0, 5.45, 13.333, 0.5,
-     [[("Not yet: ", INK), ("agent identity is self-declared.   ", MUTED), ("Next: ", INK), ("find the gate through ENS.", MUTED)]],
-     size=20, align=PP_ALIGN.CENTER, bold=False)
 text(s, 0, 6.3, 13.333, 0.8,
-     [[("github.com/kou-uni/ethglobal-online202612", GOLD)], [("kou-uni.github.io/ethglobal-online202612", GOLD)]],
+     [[("Try it: sekisho-614q.onrender.com", GOLD)], [("github.com/kou-uni/ethglobal-online202612", GOLD)]],
      size=16, align=PP_ALIGN.CENTER, bold=False)
 notes(s, """Sekisho. Agents pay every time they read about you, and you can revoke them anytime.
-Not built yet: agent identity is still self-declared. Next: finding the gate through ENS.
+Try it yourself at sekisho-614q.onrender.com — every payment there is real HBAR on testnet.
 Thank you.""",
       """Sekisho。エージェントはあなたについて読むたびに払い、あなたはいつでも取り消せる。
-まだできていないこと：エージェントの身元はまだ自己申告。次は、ENSで関所を見つけられるようにする。
+sekisho-614q.onrender.com で実際に試せます。支払いはすべて testnet の本物のHBARです。
 ありがとうございました。""")
 
 prs.save(OUT)

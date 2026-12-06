@@ -84,10 +84,10 @@ Words in **bold**: say a little slower and clearer.
 ## 7 · 2:45–3:00 · Slide 4 (closing) · ~35 words
 
 > **Sekisho.** / Agents pay every time they read about you, / and you can revoke them anytime. /
-> Not built yet: agent identity is still self-declared. / Next: finding the gate through **ENS**. /
+> Try it yourself at sekisho-614q.onrender.com — every payment there is real HBAR on testnet. /
 > Thank you.
 
-（訳）Sekisho。エージェントは読むたびに払い、あなたはいつでも取り消せる。まだできていないこと：エージェントの身元は自己申告。次は ENS で関所を見つけられるようにする。ありがとう。
+（訳）Sekisho。エージェントは読むたびに払い、あなたはいつでも取り消せる。sekisho-614q.onrender.com で実際に試せます。支払いはすべて testnet の本物のHBAR。ありがとう。
 
 ---
 
