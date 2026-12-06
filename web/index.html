@@ -6,34 +6,32 @@
 <title>Sekisho</title>
 <link rel="icon" href="data:,">
 <style>
-:root{--bg:#f6f4ef;--card:#fff;--ink:#1d1b18;--muted:#6f6a61;--line:#e4dfd5;--accent:#b4441f;
---ok:#2f7a4a;--warn:#a46a00;--no:#a3302a;--chip:#efebe3}
-@media (prefers-color-scheme:dark){:root{--bg:#161513;--card:#201e1b;--ink:#efebe3;--muted:#a39d92;--line:#34312c;--accent:#e2774f;
---ok:#6cc48b;--warn:#e0b04a;--no:#ec7b72;--chip:#2b2925}}
+:root{--bg:#000;--card:#0f0b07;--ink:#efe6d2;--muted:#a8997a;--line:#3b3222;--accent:#d8b25a;--gold2:#f1d48a;--shu:#d2492f;
+--ok:#8fc79a;--warn:#e7b85a;--no:#e2705e;--chip:#1a140a}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Hiragino Mincho ProN","Yu Mincho",serif;background-image:radial-gradient(ellipse at 50% 0%,#1a120a 0%,#000 60%)}
 main{max-width:980px;margin:0 auto;padding:28px 16px 60px}
 header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
-h1{margin:0;font-size:28px;letter-spacing:-.01em}h1 span{color:var(--accent)}
+h1{margin:0;font-size:34px;letter-spacing:.04em;color:var(--gold2)}h1 span{color:var(--shu)}
 .sub{color:var(--muted);margin:2px 0 0}
-.wallet{text-align:right}.wallet b{font-size:24px;font-variant-numeric:tabular-nums}
+.wallet{text-align:right}.wallet b{font-size:32px;color:var(--ok);font-variant-numeric:tabular-nums}
 .wallet small{display:block;color:var(--muted)}
 .grid{display:grid;grid-template-columns:1.6fr 1fr;gap:20px}
 @media (max-width:760px){.grid{grid-template-columns:1fr}.wallet{text-align:left}}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+h2{font-size:15px;color:var(--accent)!important;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:16px 18px;margin-bottom:10px}
 .req{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
 .req .who{font-weight:600}.req .what{color:var(--muted)}
-.status{font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--chip);white-space:nowrap}
+.status{font-size:15px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--chip);white-space:nowrap}
 .s-answered,.s-approved{color:var(--ok)}.s-pending{color:var(--warn)}
 .s-refused,.s-revoked,.s-declined,.s-payment_rejected{color:var(--no)}
-.meta{grid-column:1/-1;font-size:13px;color:var(--muted)}.meta a{color:var(--accent)}
+.meta{grid-column:1/-1;font-size:15px;color:var(--muted)}.meta a{color:var(--accent)}
 .actions{grid-column:1/-1;display:flex;gap:8px;margin-top:6px}
-button{font:inherit;font-weight:600;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:6px 14px;cursor:pointer}
-button.yes{background:var(--ok);border-color:var(--ok);color:#fff}button.no{color:var(--no)}
+button{font:inherit;font-weight:600;border-radius:4px;border:1px solid var(--accent);background:transparent;color:var(--gold2);padding:8px 18px;cursor:pointer}
+button.yes{border-color:var(--ok);color:var(--ok)}button.no{border-color:var(--no);color:var(--no)}
 .rule{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .rule:last-child{border:0}.rule small{color:var(--muted)}
-.chip{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--chip)}
+.chip{font-size:14px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--chip)}
 .c-share{color:var(--ok)}.c-ask{color:var(--warn)}.c-refuse{color:var(--no)}
 .agent{display:flex;justify-content:space-between;align-items:center;padding:6px 0}
 .agent.off .name{text-decoration:line-through;color:var(--muted)}
@@ -46,7 +44,7 @@ button.yes{background:var(--ok);border-color:var(--ok);color:#fff}button.no{colo
 <main>
   <header>
     <div>
-      <h1>Seki<span>sho</span> <span id="mock"></span></h1>
+      <h1>Sekisho <span>関所</span> <span id="mock"></span></h1>
       <p class="sub">The gate in front of everything your AI companion knows about you.</p>
     </div>
     <div class="wallet"><b id="earned">0 ℏ</b><small id="reads">earned from agents</small><small id="owner">Hedera testnet</small></div>
