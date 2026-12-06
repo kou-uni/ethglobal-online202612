@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sekisho — how it works</title>
+<meta name="description" content="A toll gate for your AI self: agents pay per read on Hedera, you decide and revoke.">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d1b18;--muted:#6f6a61;--line:#d9d3c7;--accent:#b4441f;--ok:#2f7a4a;--warn:#a46a00;--no:#a3302a;--chip:#efebe3;--coin:#d9a22b;--hedera:#5b3fd1}
+@media (prefers-color-scheme:dark){:root{--bg:#161513;--card:#211f1c;--ink:#efebe3;--muted:#a39d92;--line:#3a3631;--accent:#e2774f;--ok:#6cc48b;--warn:#e0b04a;--no:#ec7b72;--chip:#2b2925;--coin:#e8b84a;--hedera:#9d87ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans",sans-serif}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:26px;margin:0}h1 span{color:var(--accent)}
+.lead{color:var(--muted);margin:4px 0 16px}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+svg{display:block;width:100%;height:auto}
+svg text{fill:var(--ink);font-family:inherit}
+.cap{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:baseline;margin:16px 2px 10px;min-height:76px}
+.num{font-size:30px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;grid-row:span 2}
+.en{font-size:18px;font-weight:650}.ja{color:var(--muted)}
+.ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{font:inherit;font-weight:600;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:7px 14px;cursor:pointer;min-height:40px}
+.dots{display:flex;gap:6px;margin-left:auto}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line);cursor:pointer}
+.dots i.on{background:var(--accent)}
+footer{color:var(--muted);font-size:13px;margin-top:22px}
+footer a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Seki<span>sho</span></h1>
+  <p class="lead">A toll gate for your AI self. Other agents pay per read on Hedera — you decide, and you can revoke.<br>AI の相棒が覚えた「あなた」の前に立つ関所。</p>
+  <div class="stage"><svg id="svg" role="img" aria-label="Animated flow of Sekisho"></svg></div>
+  <div class="cap" aria-live="polite"><div class="num" id="num">1</div><div class="en" id="en"></div><div class="ja" id="ja"></div></div>
+  <div class="ctrl">
+    <button id="prev" aria-label="Previous step">◀</button>
+    <button id="play">Pause</button>
+    <button id="next" aria-label="Next step">▶</button>
+    <div class="dots" id="dots"></div>
+  </div>
+  <footer>Hedera testnet · payments verified on the Mirror Node · built from scratch for ETHGlobal Agentic Markets 2026 ·
+    <a href="https://github.com/kou-uni/ethglobal-online202612">GitHub</a></footer>
+</main>
+<script>
+const NS="http://www.w3.org/2000/svg";
+const svg=document.getElementById("svg");
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const el=(tag,attrs={},parent=svg,text)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;parent.appendChild(e);return e};
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// ---------- layouts ----------
+const LAYOUT={
+  wide:{vb:[960,620],agent:[130,170],gate:[480,190],checks:[578,236],vault:[480,392],phone:[835,200],ledger:[480,548],
+    pA:[205,120],pGi:[392,120],pGo:[568,120],pP:[752,120],coinA:[130,230],coinL:[300,548],coinP:[835,330]},
+  tall:{vb:[440,980],agent:[220,72],gate:[220,262],checks:[24,440],vault:[300,490],phone:[220,720],ledger:[220,920],
+    pA:[220,128],pGi:[220,170],pGo:[220,372],pP:[220,570],coinA:[220,120],coinL:[100,920],coinP:[220,690]}
+};
+let L,S={};
+
+function build(){
+  L=innerWidth<640?LAYOUT.tall:LAYOUT.wide;
+  svg.innerHTML="";svg.setAttribute("viewBox",`0 0 ${L.vb[0]} ${L.vb[1]}`);
+  const g=(p)=>el("g",{transform:`translate(${p[0]},${p[1]})`});
+
+  // agent
+  const a=g(L.agent);
+  el("circle",{r:34,fill:css("--chip"),stroke:css("--ink"),"stroke-width":2},a);
+  el("rect",{x:-18,y:-10,width:36,height:20,rx:5,fill:css("--ink")},a);
+  S.eyeL=el("circle",{cx:-8,cy:0,r:3.5,fill:css("--coin")},a);el("circle",{cx:8,cy:0,r:3.5,fill:css("--coin")},a);
+  el("line",{x1:0,y1:-34,x2:0,y2:-46,stroke:css("--ink"),"stroke-width":2},a);el("circle",{cx:0,cy:-48,r:4,fill:css("--accent")},a);
+  S.agentName=el("text",{y:58,"text-anchor":"middle","font-size":16,"font-weight":700},a,"Trip Planner");
+  el("text",{y:78,"text-anchor":"middle","font-size":12,fill:css("--muted"),style:`fill:${css("--muted")}`},a,"outside agent");
+
+  // gate (torii-like checkpoint)
+  const gt=g(L.gate);
+  const post={fill:css("--accent")};
+  S.barrier=el("g",{transform:"translate(-56,22) rotate(-90)"},gt);
+  S.barrierBar=el("rect",{x:0,y:-5,width:94,height:10,rx:3,fill:css("--muted")},S.barrier);
+  el("rect",{x:-62,y:-56,width:12,height:118,...post},gt);el("rect",{x:50,y:-56,width:12,height:118,...post},gt);
+  el("rect",{x:-86,y:-74,width:172,height:14,rx:3,...post},gt);el("rect",{x:-70,y:-46,width:140,height:9,...post},gt);
+  el("circle",{cx:-56,cy:22,r:5,fill:css("--ink")},gt);
+  el("text",{y:88,"text-anchor":"middle","font-size":16,"font-weight":700},gt,"Sekisho 関所");
+  el("text",{y:106,"text-anchor":"middle","font-size":12,style:`fill:${css("--muted")}`},gt,"your gate");
+
+  // checks
+  const ck=g(L.checks);S.checks=[];
+  ["payee is you","amount ≥ price","memo matches this quote","never used before"].forEach((t,i)=>{
+    const row=el("g",{transform:`translate(0,${i*22})`,opacity:0},ck);
+    el("text",{"font-size":13,style:`fill:${css("--ok")}`,"font-weight":700},row,"✓");
+    el("text",{x:18,"font-size":13},row,t);S.checks.push(row)});
+  S.checkTitle=el("text",{y:-20,"font-size":12,opacity:0,style:`fill:${css("--muted")}`},ck,"Mirror Node check");
+
+  // vault
+  const v=g(L.vault);S.drawers={};
+  el("text",{y:-78,"text-anchor":"middle","font-size":12,style:`fill:${css("--muted")}`},v,"your profile · encrypted");
+  [["travel","Travel taste"],["food","Food taste"],["budget","Budget"],["health","Health"]].forEach(([k,t],i)=>{
+    const d=el("g",{transform:`translate(-66,${-66+i*32})`},v);
+    const r=el("rect",{width:132,height:26,rx:5,fill:css("--chip"),stroke:css("--line")},d);
+    el("text",{x:8,y:17,"font-size":12},d,t);
+    const s=el("text",{x:124,y:17,"font-size":11,"text-anchor":"end",style:`fill:${css("--muted")}`},d,"locked");
+    S.drawers[k]={r,s}});
+
+  // phone (the owner)
+  const ph=g(L.phone);
+  el("rect",{x:-75,y:-130,width:150,height:262,rx:18,fill:css("--card"),stroke:css("--ink"),"stroke-width":2},ph);
+  el("rect",{x:-20,y:-121,width:40,height:5,rx:2.5,fill:css("--line")},ph);
+  el("text",{x:-60,y:-96,"font-size":13,"font-weight":700},ph,"You");
+  S.earned=el("text",{x:60,y:-96,"text-anchor":"end","font-size":13,"font-weight":700,style:`fill:${css("--ok")}`},ph,"0.00 ℏ");
+  S.lines=[0,1].map(i=>el("text",{x:-60,y:-66+i*22,"font-size":11},ph,""));
+  S.prompt=el("g",{opacity:0},ph);
+  el("text",{x:-60,y:-6,"font-size":11},S.prompt,"Shop Bot wants");el("text",{x:-60,y:9,"font-size":11,"font-weight":700},S.prompt,"your budget");
+  S.allow=el("rect",{x:-60,y:18,width:56,height:26,rx:6,fill:css("--ok")},S.prompt);el("text",{x:-32,y:35,"text-anchor":"middle","font-size":11,style:"fill:#fff","font-weight":700},S.prompt,"Allow");
+  S.deny=el("rect",{x:4,y:18,width:56,height:26,rx:6,fill:css("--chip"),stroke:css("--line")},S.prompt);el("text",{x:32,y:35,"text-anchor":"middle","font-size":11,"font-weight":700,style:`fill:${css("--no")}`},S.prompt,"Deny");
+  S.revoke=el("g",{opacity:0},ph);
+  S.revName=el("text",{x:-60,y:84,"font-size":11},S.revoke,"Trip Planner");
+  S.revBtn=el("rect",{x:8,y:70,width:54,height:22,rx:6,fill:css("--chip"),stroke:css("--line")},S.revoke);
+  S.revTxt=el("text",{x:35,y:85,"text-anchor":"middle","font-size":10,"font-weight":700},S.revoke,"Revoke");
+  S.tap=el("circle",{r:16,fill:css("--accent"),opacity:0},ph);
+
+  // ledger
+  const lg=g(L.ledger);const w=L===LAYOUT.wide?600:400;
+  el("rect",{x:-w/2,y:-46,width:w,height:92,rx:10,fill:"none",stroke:css("--hedera"),"stroke-width":2},lg);
+  el("text",{x:-w/2+14,y:-24,"font-size":12,"font-weight":700,style:`fill:${css("--hedera")}`},lg,"Hedera testnet");
+  S.rows=[0,1].map(i=>el("text",{x:-w/2+14,y:0+i*22,"font-size":12,"font-family":"ui-monospace,Menlo,monospace"},lg,""));
+
+  // moving things
+  S.packet=el("g",{opacity:0});S.pRect=el("rect",{rx:8,height:30,y:-15,fill:css("--ink")},S.packet);
+  S.pText=el("text",{y:5,"text-anchor":"middle","font-size":13,"font-weight":600,style:`fill:${css("--bg")}`},S.packet,"");
+  S.coin=el("g",{opacity:0});el("circle",{r:15,fill:css("--coin"),stroke:css("--ink"),"stroke-width":1.5},S.coin);
+  el("text",{y:5,"text-anchor":"middle","font-size":15,"font-weight":800,style:"fill:#1d1b18"},S.coin,"ℏ");
+}
+
+// ---------- tiny animation kit ----------
+let runId=0,speed=1;
+class Cancel extends Error{}
+const wait=(ms,id)=>new Promise((res,rej)=>{if(speed===0)return id===runId?res():rej(new Cancel);setTimeout(()=>id===runId?res():rej(new Cancel),ms)});
+function tween(ms,fn,id){return new Promise((res,rej)=>{if(speed===0){fn(1);return res()}const t0=performance.now();
+  const f=now=>{if(id!==runId)return rej(new Cancel);const k=Math.min(1,(now-t0)/ms);fn(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2);k<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)})}
+const at=(e,p)=>e.setAttribute("transform",`translate(${p[0]},${p[1]})`);
+const lerp=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];
+async function send(text,from,to,id,color){
+  S.pText.textContent=text;const tw=Math.max(60,S.pText.getComputedTextLength()+24);
+  S.pRect.setAttribute("x",-tw/2);S.pRect.setAttribute("width",tw);S.pRect.setAttribute("fill",color||css("--ink"));
+  at(S.packet,from);S.packet.setAttribute("opacity",1);
+  await tween(1100,k=>at(S.packet,lerp(from,to,k)),id);await wait(900,id);S.packet.setAttribute("opacity",0)}
+async function pay(id,row,amount,earned){
+  at(S.coin,L.coinA);S.coin.setAttribute("opacity",1);
+  await tween(900,k=>at(S.coin,lerp(L.coinA,L.coinL,k)),id);
+  S.rows[row].textContent=`0.0.11761183 → 0.0.11760773  ${amount} ℏ  SUCCESS`;
+  await wait(500,id);
+  await tween(900,k=>at(S.coin,lerp(L.coinL,L.coinP,k)),id);
+  S.coin.setAttribute("opacity",0);S.earned.textContent=earned}
+const open=(k,state,color)=>{S.drawers[k].r.setAttribute("stroke",color);S.drawers[k].r.setAttribute("stroke-width",2.5);S.drawers[k].s.textContent=state;S.drawers[k].s.setAttribute("style",`fill:${color}`)};
+async function tap(target,id){const b=target.getBBox();S.tap.setAttribute("cx",b.x+b.width/2);S.tap.setAttribute("cy",b.y+b.height/2);
+  await tween(450,k=>S.tap.setAttribute("opacity",.55*(1-k)),id)}
+
+// ---------- the story ----------
+const STEPS=[
+ {en:"An outside agent wants to know you",ja:"よそのエージェントが、あなたの好みを聞きに来る",
+  run:async id=>{S.agentName.textContent="Trip Planner";await send("What trip would they like?",L.pA,L.pGi,id)}},
+ {en:"The gate answers: 402 Payment Required",ja:"関所は「402 支払いが必要」と、値段と払い先を返す",
+  run:async id=>{await send("402 · 0.01 ℏ → 0.0.11760773",L.pGi,L.pA,id,css("--warn"))}},
+ {en:"The agent pays on Hedera testnet",ja:"エージェントが Hedera testnet で HBAR を送る",
+  run:async id=>{await pay(id,0,"0.01","0.01 ℏ")}},
+ {en:"The gate checks the receipt on the Mirror Node",ja:"関所が Mirror Node で、宛先・金額・メモ・使い回しを確かめる",
+  run:async id=>{S.checkTitle.setAttribute("opacity",1);for(const r of S.checks){await wait(380,id);r.setAttribute("opacity",1)}await wait(600,id)}},
+ {en:"Your rule says Travel → share. Only that one field is decrypted",ja:"あなたのルールは「旅行＝渡す」。その1項目だけを、あなたの鍵で開ける",
+  run:async id=>{open("travel","open",css("--ok"));await wait(500,id);
+   await send("“Quiet old towns. No crowds.”",L.pGi,L.pA,id,css("--ok"));S.lines[0].textContent="Trip Planner: shared"}},
+ {en:"Budget is “ask me”. Your phone asks, you say no",ja:"予算は「本人に聞く」。あなたの画面に出て、断る",
+  run:async id=>{S.checks.forEach(r=>r.setAttribute("opacity",0));S.checkTitle.setAttribute("opacity",0);
+   S.agentName.textContent="Shop Bot";await send("Monthly budget?",L.pA,L.pGi,id);
+   await pay(id,1,"0.05","0.06 ℏ");open("budget","asking…",css("--warn"));
+   await send("asking the owner",L.pGo,L.pP,id,css("--warn"));S.prompt.setAttribute("opacity",1);await wait(900,id);
+   await tap(S.deny,id);S.prompt.setAttribute("opacity",0);open("budget","declined",css("--no"));
+   S.lines[1].textContent="Shop Bot: declined";await send("declined",L.pGi,L.pA,id,css("--no"))}},
+ {en:"You revoke Trip Planner. Its next request stops at the gate — no payment taken",ja:"Trip Planner を取り消す。次に来ても関所で止まり、お金も取らない",
+  run:async id=>{S.revoke.setAttribute("opacity",1);await wait(700,id);await tap(S.revBtn,id);
+   S.revTxt.textContent="Revoked";S.revName.setAttribute("text-decoration","line-through");
+   S.barrierBar.setAttribute("fill",css("--no"));
+   await tween(600,k=>S.barrier.setAttribute("transform",`translate(-56,22) rotate(${-90*(1-k)})`),id);
+   S.agentName.textContent="Trip Planner";await send("What trip would they like?",L.pA,L.pGi,id);
+   await send("403 · revoked",L.pGi,L.pA,id,css("--no"))}},
+ {en:"Your AI self, behind your gate. Paid per read. Revocable.",ja:"あなたの AI の自分像は、あなたの関所の向こう側に。読むたびに支払い、いつでも取り消せる",
+  run:async id=>{await wait(3500,id)}},
+];
+
+// ---------- player ----------
+let cur=0,playing=!reduce;
+const dots=document.getElementById("dots");
+STEPS.forEach((_,i)=>{const d=document.createElement("i");d.title=`Step ${i+1}`;d.onclick=()=>go(i);dots.appendChild(d)});
+async function go(i){
+  cur=(i+STEPS.length)%STEPS.length;const id=++runId;build();
+  document.getElementById("num").textContent=cur+1;
+  document.getElementById("en").textContent=STEPS[cur].en;document.getElementById("ja").textContent=STEPS[cur].ja;
+  [...dots.children].forEach((d,k)=>d.classList.toggle("on",k===cur));
+  try{
+    speed=0;for(let k=0;k<cur;k++)await STEPS[k].run(id);
+    speed=reduce?0:1;await STEPS[cur].run(id);
+    if(playing&&id===runId){await wait(900,id);go(cur+1)}
+  }catch(e){if(!(e instanceof Cancel))throw e}
+}
+document.getElementById("prev").onclick=()=>go(cur-1);
+document.getElementById("next").onclick=()=>go(cur+1);
+const pb=document.getElementById("play");pb.textContent=playing?"Pause":"Play";
+pb.onclick=()=>{playing=!playing;pb.textContent=playing?"Pause":"Play";if(playing)go(cur)};
+let lastWide=innerWidth>=640;addEventListener("resize",()=>{const w=innerWidth>=640;if(w!==lastWide){lastWide=w;go(cur)}});
+const q=new URLSearchParams(location.search);if(q.has("step")){playing=false;pb.textContent="Play";go(+q.get("step"))}else go(0);
+</script>
+</body>
+</html>
