@@ -50,6 +50,21 @@ Your profile is encrypted at rest. The key is yours, not the companion app's.
 
 Details and open questions: [docs/design.md](docs/design.md)
 
+## Run it
+
+```sh
+npm install
+npm run setup                      # creates your profile key in .env and seals profile.example.json
+# add OWNER_ID / OWNER_KEY (Hedera testnet, from portal.hedera.com) to the environment, then:
+npm run create-agent               # makes a funded testnet account for the outside agent
+npm run gate                       # http://127.0.0.1:8811  (owner dashboard)
+npm run agent -- "Trip Planner" travel
+./scripts/demo.sh                  # the 3-step demo scene
+```
+
+`MOCK_PAY=1` runs everything without Hedera (marked MOCK on the dashboard).
+
 ## Status
 
-Design stage. Built from scratch during the event (started 2026-12-06).
+Works end to end on Hedera testnet: 402 quote → HBAR transfer → Mirror Node verification (payee, amount, memo bound to the quote, no reuse) → share / ask / refuse → revoke.
+Built from scratch during the event (2026-12-06). Not done: ENS discovery, natural-language questions, deployment.
