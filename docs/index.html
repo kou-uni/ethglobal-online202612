@@ -12,25 +12,25 @@
 :root{--bg:#000;--ink:#efe6d2;--muted:#a8997a;--gold:#d8b25a;--gold2:#f1d48a;--shu:#d2492f;--ok:#8fc79a;--warn:#e7b85a;--no:#e2705e;--line:#3b3222;--paper:#2a1d10}
 *{box-sizing:border-box}
 html,body{background:var(--bg);color:var(--ink)}
-body{margin:0;font:17px/1.6 "Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif}
+body{margin:0;font:19px/1.6 "Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif}
 main{max-width:1040px;margin:0 auto;padding:28px 16px 48px}
-.brand{font-size:18px;color:var(--gold);letter-spacing:.12em;margin:0 0 6px}.brand small{color:var(--muted);margin-left:8px;letter-spacing:.25em}
-h1{font-size:clamp(26px,4.2vw,40px);line-height:1.3;margin:0;color:var(--gold2)}
-.lead{color:var(--ink);font-size:clamp(17px,2vw,20px);margin:10px 0 22px}.lead span{display:block;color:var(--muted);font-size:.9em}
+.brand{font-size:20px;color:var(--gold);letter-spacing:.12em;margin:0 0 6px}.brand small{color:var(--muted);margin-left:8px;letter-spacing:.25em}
+h1{font-size:clamp(28px,4.6vw,46px);line-height:1.3;margin:0;color:var(--gold2)}
+.lead{color:var(--ink);font-size:clamp(19px,2.3vw,23px);margin:10px 0 22px}.lead span{display:block;color:var(--muted);font-size:.9em}
 .stage{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:radial-gradient(ellipse at 50% 30%,#1a120a 0%,#000 70%)}
 svg{display:block;width:100%;height:auto}
 svg text{font-family:"Noto Serif JP","Hiragino Mincho ProN",serif}
 svg image{mix-blend-mode:lighten}
 .cap{display:grid;grid-template-columns:auto 1fr;gap:2px 16px;align-items:baseline;margin:18px 2px 12px;min-height:96px}
 .num{font-size:48px;font-weight:700;color:var(--shu);grid-row:span 2;font-variant-numeric:tabular-nums}
-.en{font-size:clamp(21px,2.6vw,28px);font-weight:600;color:var(--gold2);line-height:1.35}.ja{color:var(--muted);font-size:clamp(16px,1.8vw,19px)}
+.en{font-size:clamp(24px,3vw,32px);font-weight:600;color:var(--gold2);line-height:1.35}.ja{color:var(--muted);font-size:clamp(18px,2vw,22px)}
 .ctrl{margin-bottom:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 button{font:inherit;font-weight:600;border-radius:4px;border:1px solid var(--gold);background:transparent;color:var(--gold2);padding:6px 16px;cursor:pointer;min-height:40px}
 button:hover{background:#1a140a}
 .dots{display:flex;gap:7px;margin-left:auto}
 .dots i{width:10px;height:10px;transform:rotate(45deg);background:var(--line);cursor:pointer}
 .dots i.on{background:var(--shu)}
-footer{color:var(--muted);font-size:14px;margin-top:24px}
+footer{color:var(--muted);font-size:16px;margin-top:24px}
 footer a{color:var(--gold)}
 </style>
 </head>
@@ -61,12 +61,12 @@ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // ---------- layouts (viewBox units) ----------
 const LAYOUT={
-  wide:{vb:[960,730],agent:[130,215,230],gate:[480,200,300],checks:[150,445,"list"],vault:[480,440,200,"right"],you:[835,185,220],
-    youText:[722,320],ledger:[480,640,480],
-    pA:[230,248],pGi:[418,248],pGo:[545,248],pP:[722,248],coinA:[130,250],coinL:[480,622],coinP:[835,200]},
-  tall:{vb:[440,1320],agent:[220,95,170],gate:[220,335,260],checks:[220,490,"line"],vault:[290,615,220,"left"],you:[220,830,180],
+  wide:{vb:[960,760],agent:[130,215,230],gate:[480,200,300],checks:[150,445,"list"],vault:[400,440,200,"right"],you:[835,185,220],
+    youText:[735,320],ledger:[480,672,480],
+    pA:[230,248],pGi:[418,248],pGo:[545,248],pP:[722,248],coinA:[130,250],coinL:[480,654],coinP:[835,200]},
+  tall:{vb:[440,1320],agent:[220,82,150],gate:[220,335,260],checks:[220,490,"line"],vault:[290,615,220,"left"],you:[220,830,180],
     youText:[120,940],ledger:[220,1240,420],
-    pA:[220,212],pGi:[220,300],pGo:[220,470],pP:[220,735],coinA:[220,120],coinL:[220,1222],coinP:[220,810]}
+    pA:[220,208],pGi:[220,300],pGo:[220,470],pP:[220,735],coinA:[220,120],coinL:[220,1222],coinP:[220,810]}
 };
 let L,S={};
 
@@ -74,7 +74,7 @@ function build(){
   L=innerWidth<640?LAYOUT.tall:LAYOUT.wide;
   svg.innerHTML="";svg.setAttribute("viewBox",`0 0 ${L.vb[0]} ${L.vb[1]}`);
   const gold=C("--gold"),gold2=C("--gold2"),muted=C("--muted"),ink=C("--ink");
-  const F=L===LAYOUT.wide?1.3:1.45;
+  const F=L===LAYOUT.wide?1.6:1.8;
   const T=(x,y,t,o={},p=svg)=>{const {fill,...rest}=o;const fs=Math.round((rest["font-size"]||13)*F);return el("text",{x,y,style:`fill:${fill||ink}`,...rest,"font-size":fs},p,t)};
 
   // gate with halo; the barrier sits under the gate image so it hides in the left post when raised
@@ -91,7 +91,7 @@ function build(){
   const [ax,ay,as]=L.agent;
   S.agentImg=img("agent-courier",ax,ay,as);
   S.agentName=T(ax,ay+as/2+6,"Trip Planner",{"text-anchor":"middle","font-size":16,"font-weight":700,fill:gold2});
-  T(ax,ay+as/2+26,"outside agent",{"text-anchor":"middle","font-size":12,fill:muted});
+  if(L===LAYOUT.wide)T(ax,ay+as/2+40,"outside agent",{"text-anchor":"middle","font-size":12,fill:muted});
 
   // vault (tansu) with four drawers
   const [vx,vy,vs,side]=L.vault;
@@ -118,8 +118,8 @@ function build(){
   img("you-misu",ux,uy,us);
   const [tx,ty]=L.youText;
   T(tx,ty,"You",{"font-size":14,"font-weight":700,fill:gold2});
-  S.earned=T(tx+220,ty,"0.00 ℏ",{"text-anchor":"end","font-size":14,"font-weight":700,fill:C("--ok")});
-  S.lines=[0,1].map(i=>T(tx,ty+28+i*24,"",{"font-size":12}));
+  S.earned=T(tx+215,ty,"0.00 ℏ",{"text-anchor":"end","font-size":14,"font-weight":700,fill:C("--ok")});
+  S.lines=[0,1].map(i=>T(tx,ty+30+i*28,"",{"font-size":12}));
   S.prompt=el("g",{opacity:0});
   T(tx,ty+86,"Shop Bot wants your budget",{"font-size":12,"font-weight":600},S.prompt);
   el("rect",{x:tx,y:ty+98,width:100,height:34,rx:3,fill:"none",stroke:C("--ok")},S.prompt);
@@ -127,9 +127,9 @@ function build(){
   S.deny=el("rect",{x:tx+112,y:ty+98,width:100,height:34,rx:3,fill:"none",stroke:C("--no")},S.prompt);
   T(tx+162,ty+121,"Deny",{"text-anchor":"middle","font-size":12,fill:C("--no"),"font-weight":700},S.prompt);
   S.revoke=el("g",{opacity:0});
-  S.revName=T(tx,ty+168,"Trip Planner",{"font-size":12},S.revoke);
-  S.revBtn=el("rect",{x:tx+120,y:ty+148,width:100,height:30,rx:3,fill:"none",stroke:gold},S.revoke);
-  S.revTxt=T(tx+170,ty+168,"Revoke",{"text-anchor":"middle","font-size":11,"font-weight":700,fill:gold2},S.revoke);
+  S.revName=T(tx,ty+150,"Trip Planner",{"font-size":12},S.revoke);
+  S.revBtn=el("rect",{x:tx,y:ty+162,width:130,height:32,rx:3,fill:"none",stroke:gold},S.revoke);
+  S.revTxt=T(tx+65,ty+184,"Revoke",{"text-anchor":"middle","font-size":11,"font-weight":700,fill:gold2},S.revoke);
   S.tap=el("circle",{r:18,fill:C("--shu"),opacity:0});
 
   // ledger scroll (Hedera)
