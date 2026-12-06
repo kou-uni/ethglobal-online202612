@@ -1,0 +1,25 @@
+# Render Blueprint: free web service for the hosted demo.
+# Secrets are entered in the Render dashboard (sync: false), never committed.
+services:
+  - type: web
+    name: sekisho
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/state
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: HOST
+        value: 0.0.0.0
+      - key: DEMO_BUTTONS
+        value: "1"
+      - key: PROFILE_KEY_EPHEMERAL
+        value: "1"
+      - key: OWNER_ID
+        value: 0.0.11760773
+      - key: AGENT_ID
+        value: 0.0.11761183
+      - key: AGENT_KEY
+        sync: false
