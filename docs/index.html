@@ -15,14 +15,14 @@ html,body{background:var(--bg);color:var(--ink)}
 body{margin:0;font:19px/1.6 "Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif}
 main{max-width:1040px;margin:0 auto;padding:28px 16px 48px}
 .brand{font-size:20px;color:var(--gold);letter-spacing:.12em;margin:0 0 6px}.brand small{color:var(--muted);margin-left:8px;letter-spacing:.25em}
-h1{font-size:clamp(28px,4.6vw,46px);line-height:1.3;margin:0;color:var(--gold2)}
+h1{font-size:clamp(22px,3.2vw,32px);line-height:1.3;margin:0;color:var(--gold2)}
 .lead{color:var(--ink);font-size:clamp(19px,2.3vw,23px);margin:10px 0 22px}.lead span{display:block;color:var(--muted);font-size:.9em}
 .stage{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:radial-gradient(ellipse at 50% 30%,#1a120a 0%,#000 70%)}
 svg{display:block;width:100%;height:auto}
 svg text{font-family:"Noto Serif JP","Hiragino Mincho ProN",serif}
 svg image{mix-blend-mode:lighten}
-.cap{display:grid;grid-template-columns:auto 1fr;gap:2px 16px;align-items:baseline;margin:18px 2px 12px;min-height:96px}
-.num{font-size:48px;font-weight:700;color:var(--shu);grid-row:span 2;font-variant-numeric:tabular-nums}
+.cap{display:grid;grid-template-columns:auto 1fr;gap:2px 16px;align-items:baseline;margin:18px 2px 12px;min-height:64px}
+.num{font-size:48px;font-weight:700;color:var(--shu);font-variant-numeric:tabular-nums}
 .en{font-size:clamp(24px,3vw,32px);font-weight:600;color:var(--gold2);line-height:1.35}.ja{color:var(--muted);font-size:clamp(18px,2vw,22px)}
 .ctrl{margin-bottom:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 button{font:inherit;font-weight:600;border-radius:4px;border:1px solid var(--gold);background:transparent;color:var(--gold2);padding:6px 16px;cursor:pointer;min-height:40px}
@@ -36,11 +36,10 @@ footer a{color:var(--gold)}
 </head>
 <body>
 <main>
-  <p class="brand">Sekisho <small>関所</small></p>
+  <p class="brand">Sekisho</p>
   <h1>Get paid when AI agents read about you — only what you allow, revocable anytime.</h1>
-  <p class="lead">Agents pay per read on Hedera. Your rule shares, asks you, or refuses.
-    <span>AI が覚えた「あなた」を、許した分だけ、読まれるたびに有料で渡す。いつでも取り消せる。</span></p>
-  <div class="cap" aria-live="polite"><div class="num" id="num">1</div><div class="en" id="en"></div><div class="ja" id="ja"></div></div>
+  <p class="lead">Agents pay per read on Hedera. Your rule shares, asks you, or refuses.</p>
+  <div class="cap" aria-live="polite"><div class="num" id="num">1</div><div class="en" id="en"></div></div>
   <div class="ctrl">
     <button id="prev" aria-label="Previous step">◀</button>
     <button id="play">Pause</button>
@@ -64,7 +63,7 @@ const LAYOUT={
   wide:{vb:[960,760],agent:[130,215,230],gate:[480,200,300],checks:[150,445,"list"],vault:[400,440,200,"right"],you:[835,185,220],
     youText:[735,320],ledger:[480,672,480],
     pA:[230,248],pGi:[418,248],pGo:[545,248],pP:[722,248],coinA:[130,250],coinL:[480,654],coinP:[835,200]},
-  tall:{vb:[440,1320],agent:[220,82,150],gate:[220,335,260],checks:[220,490,"line"],vault:[290,615,220,"left"],you:[220,830,180],
+  tall:{vb:[440,1320],agent:[220,82,150],gate:[220,335,260],checks:[220,490,"line"],vault:[318,615,200,"left"],you:[220,830,180],
     youText:[120,940],ledger:[220,1240,420],
     pA:[220,208],pGi:[220,300],pGo:[220,470],pP:[220,735],coinA:[220,120],coinL:[220,1222],coinP:[220,810]}
 };
@@ -85,7 +84,7 @@ function build(){
   S.barrier=el("g",{transform:`translate(${px},${py}) rotate(-90)`});
   S.barrierBar=el("rect",{x:0,y:-4,width:len,height:8,rx:2,fill:gold},S.barrier);
   img("gate",gx,gy,gs);
-  T(gx,gy+gs/2+4,"関所 · your gate",{"text-anchor":"middle","font-size":14,fill:gold2,"font-weight":600});
+  T(gx,gy+gs/2+4,"Sekisho · your gate",{"text-anchor":"middle","font-size":14,fill:gold2,"font-weight":600});
 
   // agent
   const [ax,ay,as]=L.agent;
@@ -96,7 +95,7 @@ function build(){
   // vault (tansu) with four drawers
   const [vx,vy,vs,side]=L.vault;
   img("vault-tansu",vx,vy,vs);
-  T(vx,vy+vs/2+12,"your profile · encrypted",{"text-anchor":"middle","font-size":12,fill:muted});
+  T(L===LAYOUT.wide?vx:L.vb[0]/2,vy+vs/2+12,"your profile · encrypted",{"text-anchor":"middle","font-size":12,fill:muted});
   const rows=[[.19,.33],[.34,.48],[.49,.63],[.64,.79]];S.drawers={};
   [["travel","Travel taste"],["food","Food taste"],["budget","Budget"],["health","Health"]].forEach(([k,t],i)=>{
     const y0=vy-vs/2+rows[i][0]*vs,h=(rows[i][1]-rows[i][0])*vs;
@@ -176,32 +175,32 @@ async function tap(target,id){const b=target.getBBox();S.tap.setAttribute("cx",b
 
 // ---------- the story ----------
 const STEPS=[
- {en:"An agent asks about you",ja:"よそのエージェントが、あなたのことを聞きに来る",
+ {en:"An agent asks about you",
   run:async id=>{setAgent("Trip Planner");await send("What trip would they like?",L.pA,L.pGi,id)}},
- {en:"The gate: “402 — pay first”",ja:"関所が値段と払い先を返す",
+ {en:"The gate: “402 — pay first”",
   run:async id=>{await send("402 · 0.01 ℏ → 0.0.11760773",L.pGi,L.pA,id,C("--warn"))}},
- {en:"The agent pays on Hedera",ja:"エージェントが HBAR で支払う",
+ {en:"The agent pays on Hedera",
   run:async id=>{await pay(id,0,"0.01","0.01 ℏ")}},
- {en:"The gate verifies the payment",ja:"関所が支払いを台帳で確かめる",
+ {en:"The gate verifies the payment",
   run:async id=>{if(L.checks[2]==="list")S.checkTitle.setAttribute("opacity",1);for(const r of S.checks){await wait(380,id);r.setAttribute("opacity",1)}await wait(600,id)}},
- {en:"Rule “share”: one drawer opens",ja:"「渡す」の引き出し1つだけ開く",
+ {en:"Rule “share”: one drawer opens",
   run:async id=>{open("travel","open",C("--ok"));await wait(500,id);
    await send("“Quiet old towns. No crowds.”",L.pGi,L.pA,id,C("--ok"));S.lines[0].textContent="Trip Planner: shared"}},
- {en:"Rule “ask me”: you say no",ja:"「本人に聞く」— あなたが断る",
+ {en:"Rule “ask me”: you say no",
   run:async id=>{S.checks.forEach(r=>r.setAttribute("opacity",0));S.checkTitle.setAttribute("opacity",0);
    setAgent("Shop Bot");await send("Monthly budget?",L.pA,L.pGi,id);
    await pay(id,1,"0.05","0.06 ℏ");open("budget","asking…",C("--warn"));
    await send("asking the owner",L.pGo,L.pP,id,C("--warn"));S.prompt.setAttribute("opacity",1);await wait(900,id);
    await tap(S.deny,id);S.prompt.setAttribute("opacity",0);open("budget","declined",C("--no"));
    S.lines[1].textContent="Shop Bot: declined";await send("declined",L.pGi,L.pA,id,C("--no"))}},
- {en:"Revoked: stopped at the gate, no charge",ja:"取り消すと、関所で止まる",
+ {en:"Revoked: stopped at the gate, no charge",
   run:async id=>{S.revoke.setAttribute("opacity",1);await wait(700,id);await tap(S.revBtn,id);
    S.revTxt.textContent="Revoked";S.revName.setAttribute("text-decoration","line-through");
    S.barrierBar.setAttribute("fill",C("--shu"));const [bx,by]=S.barrierPivot;
    await tween(700,k=>S.barrier.setAttribute("transform",`translate(${bx},${by}) rotate(${-90*(1-k)})`),id);
    setAgent("Trip Planner");await send("What trip would they like?",L.pA,L.pGi,id);
    await send("403 · revoked",L.pGi,L.pA,id,C("--no"))}},
- {en:"Paid per read. Yours to revoke.",ja:"読まれるたびに支払われ、いつでも取り消せる",
+ {en:"Paid per read. Yours to revoke.",
   run:async id=>{await wait(3500,id)}},
 ];
 
@@ -212,7 +211,7 @@ STEPS.forEach((_,i)=>{const d=document.createElement("i");d.title=`Step ${i+1}`;
 async function go(i){
   cur=(i+STEPS.length)%STEPS.length;const id=++runId;build();
   document.getElementById("num").textContent=cur+1;
-  document.getElementById("en").textContent=STEPS[cur].en;document.getElementById("ja").textContent=STEPS[cur].ja;
+  document.getElementById("en").textContent=STEPS[cur].en;
   [...dots.children].forEach((d,k)=>d.classList.toggle("on",k===cur));
   try{
     speed=0;for(let k=0;k<cur;k++)await STEPS[k].run(id);
