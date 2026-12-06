@@ -22,6 +22,9 @@ const state = fs.existsSync(STATE_PATH)
   ? JSON.parse(fs.readFileSync(STATE_PATH, "utf8"))
   : { events: [], revoked: [], usedTx: [] };
 const quotes = new Map(); // nonce -> { agent, topic, price, expires }
+// What the owner's screen animates: the request that is going through the gate right now.
+let live = null, seq = 0;
+const setLive = (o) => { live = { ...live, ...o, at: Date.now() }; };
 const save = () => fs.writeFileSync(STATE_PATH, JSON.stringify(state, null, 2));
 
 const log = (e) => {
@@ -50,13 +53,17 @@ async function ask(body, res) {
   if (!agent || !topic) return send(res, 400, { error: "agent and topic are required" });
   const p = policy[topic];
   if (!p) return send(res, 404, { status: "unknown_topic" });
+  if (!txId || live?.nonce !== nonce)
+    live = { seq: ++seq, agent, topic, label: p.label, rule: p.rule, price: p.priceTinybar, stage: "asking", at: Date.now() };
 
   if (state.revoked.includes(agent)) {
     log({ agent, topic, rule: p.rule, status: "revoked" });
+    setLive({ stage: "revoked" });
     return send(res, 403, { status: "revoked", message: "The owner has revoked this agent." });
   }
   if (p.rule === "refuse") {
     log({ agent, topic, rule: p.rule, status: "refused" });
+    setLive({ stage: "refused" });
     return send(res, 403, { status: "refused", message: "The owner does not share this topic." });
   }
 
@@ -64,6 +71,7 @@ async function ask(body, res) {
   if (!txId) {
     const n = crypto.randomBytes(8).toString("hex");
     quotes.set(n, { agent, topic, price: p.priceTinybar, expires: Date.now() + 5 * 60_000 });
+    setLive({ stage: "quoted", nonce: n });
     return send(res, 402, { status: "payment_required", priceTinybar: p.priceTinybar, payTo: OWNER_ID || "0.0.mock", memo: `sekisho:${n}`, nonce: n });
   }
 
@@ -72,12 +80,14 @@ async function ask(body, res) {
   if (!q || q.agent !== agent || q.topic !== topic || q.expires < Date.now())
     return send(res, 400, { status: "bad_quote", message: "Ask again to get a fresh price." });
   if (state.usedTx.includes(txId)) return send(res, 400, { status: "payment_reused" });
+  setLive({ stage: "verifying", txId, receipt: txId.startsWith("mock-") ? null : hashscan(txId) });
 
   const v = MOCK && txId.startsWith("mock-")
     ? { ok: true, amount: q.price }
     : await verifyPayment({ txId, payTo: OWNER_ID, minTinybar: q.price, memo: `sekisho:${nonce}` });
   if (!v.ok) {
     log({ agent, topic, rule: p.rule, status: "payment_rejected", txId, reason: v.reason });
+    setLive({ stage: "rejected", reason: v.reason });
     return send(res, 402, { status: "payment_rejected", reason: v.reason });
   }
   quotes.delete(nonce);
@@ -86,9 +96,12 @@ async function ask(body, res) {
 
   if (p.rule === "share") {
     log({ ...paid, status: "answered" });
-    return send(res, 200, { status: "answered", answer: openTopic(sealed, topic, PROFILE_KEY), receipt: hashscan(txId) });
+    const answer = openTopic(sealed, topic, PROFILE_KEY);
+    setLive({ stage: "answered", answer });
+    return send(res, 200, { status: "answered", answer, receipt: hashscan(txId) });
   }
   const ev = log({ ...paid, status: "pending" });
+  setLive({ stage: "pending", eventId: ev.id });
   return send(res, 202, { status: "pending", id: ev.id, message: "The owner will decide." });
 }
 
@@ -106,6 +119,11 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
       return res.end(fs.readFileSync(`${ROOT}web/index.html`));
     }
+    const asset = url.pathname.match(/^\/assets\/([a-z-]+\.jpg)$/);
+    if (req.method === "GET" && asset && fs.existsSync(`${ROOT}docs/assets/${asset[1]}`)) {
+      res.writeHead(200, { "content-type": "image/jpeg", "cache-control": "max-age=3600" });
+      return res.end(fs.readFileSync(`${ROOT}docs/assets/${asset[1]}`));
+    }
     if (req.method === "POST" && url.pathname === "/ask") return ask(await readBody(req), res);
     if (req.method === "GET" && url.pathname.startsWith("/ask/")) return pendingResult(url.pathname.slice(5), res);
     if (req.method === "GET" && url.pathname === "/api/state") {
@@ -113,7 +131,7 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, {
         owner: OWNER_ID || null, mock: MOCK, balance,
         policy: Object.fromEntries(Object.entries(policy).map(([k, v]) => [k, { ...v }])),
-        revoked: state.revoked,
+        revoked: state.revoked, live,
         events: state.events.slice(0, 50).map((e) => ({ ...e, receipt: e.txId && !e.mock ? hashscan(e.txId) : null })),
       });
     }
@@ -123,6 +141,7 @@ const server = http.createServer(async (req, res) => {
       if (!ev) return send(res, 404, { error: "no pending request" });
       ev.status = approve ? "approved" : "declined";
       save();
+      if (live?.eventId === id) setLive({ stage: ev.status, answer: approve ? openTopic(sealed, ev.topic, PROFILE_KEY) : null });
       return send(res, 200, { ok: true });
     }
     if (req.method === "POST" && url.pathname === "/api/revoke") {
@@ -134,6 +153,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === "POST" && url.pathname === "/api/reset") {
       Object.assign(state, { events: [], revoked: [], usedTx: [] });
+      live = null;
       save();
       return send(res, 200, { ok: true });
     }
