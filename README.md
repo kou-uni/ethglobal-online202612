@@ -1,12 +1,36 @@
-# Sekisho — a toll gate for your AI self
+# Sekisho ⛩️ — a toll gate for your AI self
 
-> ETHGlobal Agentic Markets (online, Dec 2026) · Start from Scratch · team: kou-uni, mintannn
+**Your AI companion knows you. Other AI agents want that. Sekisho makes them pay you on Hedera every time they read one fact about you — your rule decides what they get, and you can revoke them anytime.**
 
-**▶ Try it live (real Hedera testnet payments): https://sekisho-614q.onrender.com** — free hosting, the first load can take up to a minute.
+[![Watch Sekisho: the title, then a Trip Planner agent pays 0.01 HBAR on Hedera testnet and gets one fact (share); the payment on HashScan; a Shop Bot pays 0.05 HBAR for the budget and the owner taps Deny (ask me); the Trip Planner is revoked and stopped with 403 before any price.](assets/walkthrough.gif)](https://kou-uni.github.io/ethglobal-online202612/sekisho-demo.mp4)
 
-**▶ How it works (animation): https://kou-uni.github.io/ethglobal-online202612/**
+**[▶ Watch the demo · 3 min 49 s](https://kou-uni.github.io/ethglobal-online202612/sekisho-demo.mp4)**
+ · **[Try it live](https://sekisho-614q.onrender.com)**
+ · **[How it works (animation)](https://kou-uni.github.io/ethglobal-online202612/)**
+ · **[Design notes](docs/design.md)**
 
-**Your AI companion learns who you are. Sekisho decides which other agents may read it, makes them pay per read, and lets you revoke them at any time.**
+<sub>The demo is the real app on Hedera testnet: an outside agent pays real HBAR by itself, the gate checks the payment on the Mirror Node, and every receipt opens on HashScan.
+The live demo runs on free hosting, so the first load can take up to a minute.</sub>
+
+<p align="center">
+  <img src="design/screenshots-hero/4-live-shared.png" width="32%" alt="Share: the Trip Planner paid 0.01 HBAR, the gate verified it on the Mirror Node, and shared one fact: loves quiet old towns and long walks, avoids crowds." />
+  <img src="design/screenshots-hero/5-live-ask-me.png" width="32%" alt="Ask me: the Shop Bot paid 0.05 HBAR for the monthly budget; the gate holds the answer and asks the owner, Allow or Deny." />
+  <img src="design/screenshots-hero/6-live-revoked.png" width="32%" alt="Revoke: the revoked Trip Planner is stopped before any price is quoted, so it is never charged." />
+</p>
+
+<sub>Left to right. **Share** — the Trip Planner pays 0.01 HBAR and gets exactly one fact, nothing else.
+**Ask me** — the Shop Bot pays 0.05 HBAR for the budget, but paying doesn't decide: the gate asks the owner, who taps Deny.
+**Revoke** — one tap, and the agent is stopped with 403 before any price is quoted.</sub>
+
+## In 30 seconds
+
+| | |
+|---|---|
+| **Who it is for** | Anyone whose AI companion has learned their tastes by talking with them every day: where they like to travel, how much they can spend. |
+| **The problem** | Other AI agents want exactly that. Today you can't see who reads it, you don't get paid for it, and once it's out you can't take it back. |
+| **What Sekisho does** | It stands in front of your profile like an Edo-era checkpoint. An agent asks for one topic, gets `402 Payment Required`, pays in HBAR on Hedera by itself, and asks again. Your rule for that topic decides: **share**, **ask me**, or **refuse**. One tap revokes an agent. |
+| **What is real** | Real HBAR transfers on Hedera testnet, verified on the Mirror Node (payee, amount, memo, never used before). The memo ties each payment to one quote, so a receipt can't be reused. Each topic is encrypted on its own (AES-256-GCM). |
+| **Team** | **yohaku** — nana ([mintannn](https://github.com/mintannn)) and kou ([kou-uni](https://github.com/kou-uni)) · ETHGlobal Agentic Markets (online, Dec 2026) · Start from Scratch |
 
 ## The problem
 
