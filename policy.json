@@ -1,0 +1,6 @@
+{
+  "travel": { "rule": "share", "priceTinybar": 1000000, "label": "Travel taste" },
+  "food": { "rule": "share", "priceTinybar": 1000000, "label": "Food taste" },
+  "budget": { "rule": "ask", "priceTinybar": 5000000, "label": "Monthly budget" },
+  "health": { "rule": "refuse", "priceTinybar": 0, "label": "Health" }
+}

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sekisho</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d1b18;--muted:#6f6a61;--line:#e4dfd5;--accent:#b4441f;
+--ok:#2f7a4a;--warn:#a46a00;--no:#a3302a;--chip:#efebe3}
+@media (prefers-color-scheme:dark){:root{--bg:#161513;--card:#201e1b;--ink:#efebe3;--muted:#a39d92;--line:#34312c;--accent:#e2774f;
+--ok:#6cc48b;--warn:#e0b04a;--no:#ec7b72;--chip:#2b2925}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 16px 60px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+h1{margin:0;font-size:28px;letter-spacing:-.01em}h1 span{color:var(--accent)}
+.sub{color:var(--muted);margin:2px 0 0}
+.wallet{text-align:right}.wallet b{font-size:24px;font-variant-numeric:tabular-nums}
+.wallet small{display:block;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:20px}
+@media (max-width:760px){.grid{grid-template-columns:1fr}.wallet{text-align:left}}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.req{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
+.req .who{font-weight:600}.req .what{color:var(--muted)}
+.status{font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--chip);white-space:nowrap}
+.s-answered,.s-approved{color:var(--ok)}.s-pending{color:var(--warn)}
+.s-refused,.s-revoked,.s-declined,.s-payment_rejected{color:var(--no)}
+.meta{grid-column:1/-1;font-size:13px;color:var(--muted)}.meta a{color:var(--accent)}
+.actions{grid-column:1/-1;display:flex;gap:8px;margin-top:6px}
+button{font:inherit;font-weight:600;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:6px 14px;cursor:pointer}
+button.yes{background:var(--ok);border-color:var(--ok);color:#fff}button.no{color:var(--no)}
+.rule{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.rule:last-child{border:0}.rule small{color:var(--muted)}
+.chip{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--chip)}
+.c-share{color:var(--ok)}.c-ask{color:var(--warn)}.c-refuse{color:var(--no)}
+.agent{display:flex;justify-content:space-between;align-items:center;padding:6px 0}
+.agent.off .name{text-decoration:line-through;color:var(--muted)}
+.empty{color:var(--muted);padding:12px 0}
+.mock{background:var(--warn);color:#000;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;margin-left:8px;vertical-align:middle}
+.new{animation:flash 1.2s ease-out}@keyframes flash{from{background:color-mix(in srgb,var(--accent) 18%,var(--card))}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Seki<span>sho</span> <span id="mock"></span></h1>
+      <p class="sub">The gate in front of everything your AI companion knows about you.</p>
+    </div>
+    <div class="wallet"><b id="bal">—</b><small id="owner">Hedera testnet</small></div>
+  </header>
+  <div class="grid">
+    <section>
+      <h2>Who is asking</h2>
+      <div id="events"><div class="empty">No agent has asked yet.</div></div>
+    </section>
+    <aside>
+      <h2>Your rules</h2>
+      <div class="card" id="rules"></div>
+      <h2>Agents</h2>
+      <div class="card" id="agents"><div class="empty">—</div></div>
+    </aside>
+  </div>
+</main>
+<script>
+const LABEL={answered:"Shared",approved:"You allowed",pending:"Asking you",refused:"Refused",revoked:"Revoked",declined:"You declined",payment_rejected:"Payment rejected"};
+const RULE={share:"share",ask:"ask me",refuse:"refuse"};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const hbar=t=>(t/1e8).toLocaleString(undefined,{maximumFractionDigits:4})+" ℏ";
+let seen=new Set(),first=true;
+async function api(p,b){return (await fetch(p,b?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}:{})).json()}
+async function tick(){
+  const s=await api("/api/state");
+  document.getElementById("mock").innerHTML=s.mock?'<span class="mock">MOCK PAYMENTS</span>':"";
+  document.getElementById("bal").textContent=s.balance==null?"—":hbar(s.balance);
+  document.getElementById("owner").textContent=s.owner?`${s.owner} · Hedera testnet`:"no account";
+  const ev=document.getElementById("events");
+  ev.innerHTML=s.events.length?s.events.map(e=>`
+    <div class="card req ${!first&&!seen.has(e.id)?"new":""}">
+      <div><span class="who">${esc(e.agent)}</span> <span class="what">wants your <b>${esc(s.policy[e.topic]?.label||e.topic)}</b></span></div>
+      <span class="status s-${e.status}">${LABEL[e.status]||e.status}</span>
+      <div class="meta">${new Date(e.at).toLocaleTimeString()} · rule: ${RULE[e.rule]||e.rule}${e.amount?` · paid ${hbar(e.amount)}`:""}${e.receipt?` · <a href="${e.receipt}" target="_blank" rel="noopener">receipt on HashScan</a>`:""}${e.mock?" · mock":""}${e.reason?` · ${esc(e.reason)}`:""}</div>
+      ${e.status==="pending"?`<div class="actions"><button class="yes" onclick="decide('${e.id}',true)">Allow</button><button class="no" onclick="decide('${e.id}',false)">Deny</button></div>`:""}
+    </div>`).join(""):'<div class="empty">No agent has asked yet.</div>';
+  s.events.forEach(e=>seen.add(e.id));first=false;
+  document.getElementById("rules").innerHTML=Object.entries(s.policy).map(([k,p])=>`
+    <div class="rule"><div>${esc(p.label)}<br><small>${p.rule==="refuse"?"never":hbar(p.priceTinybar)+" per read"}</small></div><span class="chip c-${p.rule}">${RULE[p.rule]}</span></div>`).join("");
+  const names=[...new Set([...s.events.map(e=>e.agent),...s.revoked])];
+  document.getElementById("agents").innerHTML=names.length?names.map(n=>{const off=s.revoked.includes(n);return `
+    <div class="agent ${off?"off":""}"><span class="name">${esc(n)}</span><button onclick='revoke(${JSON.stringify(n)},${off})'>${off?"Restore":"Revoke"}</button></div>`}).join(""):'<div class="empty">—</div>';
+}
+async function decide(id,approve){await api("/api/decide",{id,approve});tick()}
+async function revoke(agent,restore){await api("/api/revoke",{agent,restore});tick()}
+tick();setInterval(tick,1500);
+</script>
+</body>
+</html>

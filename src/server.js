@@ -1,0 +1,148 @@
+// Sekisho gate: outside agents ask for one topic of the owner's profile,
+// pay per read on Hedera testnet, and get an answer decided by the owner's own rule.
+import http from "node:http";
+import fs from "node:fs";
+import crypto from "node:crypto";
+import { loadSealed, openTopic } from "./vault.js";
+import { verifyPayment, balanceTinybar, hashscan } from "./hedera.js";
+
+const PORT = Number(process.env.PORT || 8811);
+const OWNER_ID = process.env.OWNER_ID;
+const PROFILE_KEY = process.env.PROFILE_KEY;
+const MOCK = process.env.MOCK_PAY === "1"; // local UI work only: accepts fake "mock-" payments
+const ROOT = new URL("..", import.meta.url).pathname;
+const STATE_PATH = `${ROOT}data/state.json`;
+
+if (!PROFILE_KEY) throw new Error("PROFILE_KEY missing. Run: npm run setup");
+if (!OWNER_ID && !MOCK) throw new Error("OWNER_ID missing. Put your Hedera testnet account in .env (or MOCK_PAY=1)");
+
+const policy = JSON.parse(fs.readFileSync(`${ROOT}policy.json`, "utf8"));
+const sealed = loadSealed(`${ROOT}data/profile.sealed.json`);
+const state = fs.existsSync(STATE_PATH)
+  ? JSON.parse(fs.readFileSync(STATE_PATH, "utf8"))
+  : { events: [], revoked: [], usedTx: [] };
+const quotes = new Map(); // nonce -> { agent, topic, price, expires }
+const save = () => fs.writeFileSync(STATE_PATH, JSON.stringify(state, null, 2));
+
+const log = (e) => {
+  const ev = { id: crypto.randomUUID().slice(0, 8), at: new Date().toISOString(), ...e };
+  state.events.unshift(ev);
+  save();
+  return ev;
+};
+
+const send = (res, code, body) => {
+  res.writeHead(code, { "content-type": "application/json" });
+  res.end(JSON.stringify(body));
+};
+
+const readBody = (req) =>
+  new Promise((resolve) => {
+    let s = "";
+    req.on("data", (c) => (s += c));
+    req.on("end", () => {
+      try { resolve(s ? JSON.parse(s) : {}); } catch { resolve({}); }
+    });
+  });
+
+async function ask(body, res) {
+  const { agent, topic, txId, nonce } = body;
+  if (!agent || !topic) return send(res, 400, { error: "agent and topic are required" });
+  const p = policy[topic];
+  if (!p) return send(res, 404, { status: "unknown_topic" });
+
+  if (state.revoked.includes(agent)) {
+    log({ agent, topic, rule: p.rule, status: "revoked" });
+    return send(res, 403, { status: "revoked", message: "The owner has revoked this agent." });
+  }
+  if (p.rule === "refuse") {
+    log({ agent, topic, rule: p.rule, status: "refused" });
+    return send(res, 403, { status: "refused", message: "The owner does not share this topic." });
+  }
+
+  // Step 1: no payment yet -> quote a price (HTTP 402 Payment Required)
+  if (!txId) {
+    const n = crypto.randomBytes(8).toString("hex");
+    quotes.set(n, { agent, topic, price: p.priceTinybar, expires: Date.now() + 5 * 60_000 });
+    return send(res, 402, { status: "payment_required", priceTinybar: p.priceTinybar, payTo: OWNER_ID || "0.0.mock", memo: `sekisho:${n}`, nonce: n });
+  }
+
+  // Step 2: paid -> verify on Hedera, then apply the owner's rule
+  const q = quotes.get(nonce);
+  if (!q || q.agent !== agent || q.topic !== topic || q.expires < Date.now())
+    return send(res, 400, { status: "bad_quote", message: "Ask again to get a fresh price." });
+  if (state.usedTx.includes(txId)) return send(res, 400, { status: "payment_reused" });
+
+  const v = MOCK && txId.startsWith("mock-")
+    ? { ok: true, amount: q.price }
+    : await verifyPayment({ txId, payTo: OWNER_ID, minTinybar: q.price, memo: `sekisho:${nonce}` });
+  if (!v.ok) {
+    log({ agent, topic, rule: p.rule, status: "payment_rejected", txId, reason: v.reason });
+    return send(res, 402, { status: "payment_rejected", reason: v.reason });
+  }
+  quotes.delete(nonce);
+  state.usedTx.push(txId);
+  const paid = { agent, topic, rule: p.rule, txId, amount: v.amount, mock: txId.startsWith("mock-") };
+
+  if (p.rule === "share") {
+    log({ ...paid, status: "answered" });
+    return send(res, 200, { status: "answered", answer: openTopic(sealed, topic, PROFILE_KEY), receipt: hashscan(txId) });
+  }
+  const ev = log({ ...paid, status: "pending" });
+  return send(res, 202, { status: "pending", id: ev.id, message: "The owner will decide." });
+}
+
+function pendingResult(id, res) {
+  const ev = state.events.find((e) => e.id === id);
+  if (!ev) return send(res, 404, { status: "not_found" });
+  if (ev.status === "approved") return send(res, 200, { status: "answered", answer: openTopic(sealed, ev.topic, PROFILE_KEY) });
+  return send(res, 200, { status: ev.status });
+}
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, "http://x");
+  try {
+    if (req.method === "GET" && url.pathname === "/") {
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+      return res.end(fs.readFileSync(`${ROOT}web/index.html`));
+    }
+    if (req.method === "POST" && url.pathname === "/ask") return ask(await readBody(req), res);
+    if (req.method === "GET" && url.pathname.startsWith("/ask/")) return pendingResult(url.pathname.slice(5), res);
+    if (req.method === "GET" && url.pathname === "/api/state") {
+      const balance = OWNER_ID ? await balanceTinybar(OWNER_ID).catch(() => null) : null;
+      return send(res, 200, {
+        owner: OWNER_ID || null, mock: MOCK, balance,
+        policy: Object.fromEntries(Object.entries(policy).map(([k, v]) => [k, { ...v }])),
+        revoked: state.revoked,
+        events: state.events.slice(0, 50).map((e) => ({ ...e, receipt: e.txId && !e.mock ? hashscan(e.txId) : null })),
+      });
+    }
+    if (req.method === "POST" && url.pathname === "/api/decide") {
+      const { id, approve } = await readBody(req);
+      const ev = state.events.find((e) => e.id === id && e.status === "pending");
+      if (!ev) return send(res, 404, { error: "no pending request" });
+      ev.status = approve ? "approved" : "declined";
+      save();
+      return send(res, 200, { ok: true });
+    }
+    if (req.method === "POST" && url.pathname === "/api/revoke") {
+      const { agent, restore } = await readBody(req);
+      state.revoked = state.revoked.filter((a) => a !== agent);
+      if (!restore) state.revoked.push(agent);
+      save();
+      return send(res, 200, { ok: true, revoked: state.revoked });
+    }
+    if (req.method === "POST" && url.pathname === "/api/reset") {
+      Object.assign(state, { events: [], revoked: [], usedTx: [] });
+      save();
+      return send(res, 200, { ok: true });
+    }
+    send(res, 404, { error: "not found" });
+  } catch (e) {
+    send(res, 500, { error: String(e.message || e) });
+  }
+});
+
+server.listen(PORT, "127.0.0.1", () =>
+  console.log(`Sekisho gate on http://127.0.0.1:${PORT}  owner=${OWNER_ID || "-"}${MOCK ? "  [MOCK PAYMENTS]" : ""}`)
+);
