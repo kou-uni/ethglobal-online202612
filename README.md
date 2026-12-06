@@ -2,6 +2,8 @@
 
 > ETHGlobal Agentic Markets (online, Dec 2026) · Start from Scratch · team: kou-uni, mintannn
 
+**▶ Try it live (real Hedera testnet payments): https://sekisho-614q.onrender.com** — free hosting, the first load can take up to a minute.
+
 **▶ How it works (animation): https://kou-uni.github.io/ethglobal-online202612/**
 
 **Your AI companion learns who you are. Sekisho decides which other agents may read it, makes them pay per read, and lets you revoke them at any time.**
@@ -82,4 +84,4 @@ Built with Claude Code (Anthropic) as a pair programmer.
 ## Status
 
 Works end to end on Hedera testnet: 402 quote → HBAR transfer → Mirror Node verification (payee, amount, memo bound to the quote, no reuse) → share / ask / refuse → revoke.
-Built from scratch during the event (2026-12-06). Not done: ENS discovery, natural-language questions, deployment.
+Built from scratch during the event (2026-12-06). Hosted demo on Render (free tier; state resets when it sleeps). Not done: ENS discovery, natural-language questions.

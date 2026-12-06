@@ -30,7 +30,8 @@ Agents pay per read on Hedera to learn about you. Your rules decide; one tap rev
 |---|---|
 | Category | Artificial Intelligence |
 | Emoji | ⛩️ |
-| Demo link | https://kou-uni.github.io/ethglobal-online202612/ |
+| Demo link | https://sekisho-614q.onrender.com (live, real testnet payments; first load up to 1 min) |
+| Animation | https://kou-uni.github.io/ethglobal-online202612/ |
 | GitHub | https://github.com/kou-uni/ethglobal-online202612 |
 
 ## Description
@@ -70,8 +71,10 @@ Design choices:
   owner's key; sharing "travel" decrypts nothing else.
 
 Not built, said plainly: agent identity is self-declared, there is no refund when the owner
-denies an ask-topic after payment, discovery (e.g. ENS) is not done, and the gate runs
-locally rather than as a hosted service.
+denies an ask-topic after payment, and discovery (e.g. ENS) is not done.
+
+Try it live: https://sekisho-614q.onrender.com — press a "Try it" button and a demo agent
+pays the gate in real testnet HBAR. Free hosting: the first load can take up to a minute.
 ```
 
 ## How it's made
