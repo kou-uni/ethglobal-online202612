@@ -94,7 +94,11 @@ Hedera, concretely:
 
 Prices are per topic in tinybar (0.01 HBAR for travel and food, 0.05 HBAR for budget). Fees
 of a fraction of a cent and settlement in seconds are what make paying for one sentence of a
-profile reasonable at all; on a card rail the fee would exceed the price.
+profile reasonable at all.
+
+The slightly hacky part: the 402 nonce goes into the Hedera transaction memo. The transfer
+itself proves which quote it paid for, so the gate needs no payment-intent database — the
+ledger is the record, and the gate only remembers used transaction IDs.
 
 Profile: sealed once with a key that lives only in the owner's .env; each topic is its own
 AES-256-GCM ciphertext with the topic as associated data. Owner dashboard: one HTML page
@@ -106,6 +110,28 @@ the scene and the rules; Claude Code drafted the README, the design memo, this t
 first version of every source file, and the team reviewed and ran them on Hedera testnet.
 Illustrations and the opening video were generated with Grok (xAI); prompts are in
 design/README.md.
+```
+
+## Tech stack
+
+| field | value |
+|---|---|
+| Ethereum developer tools | none |
+| Blockchain networks | Hedera (testnet) |
+| Programming languages | JavaScript, HTML, CSS |
+| Web frameworks | none (Node built-in http) |
+| Databases | none (one JSON file) |
+| Design tools | Grok |
+| Other technologies | @hashgraph/sdk, Hedera Mirror Node REST API, HashScan, Node.js 24, Node crypto (AES-256-GCM), HTTP 402, Playwright |
+
+How AI tools were used:
+
+```
+Claude Code (Anthropic) was our pair programmer: it drafted the first version of the gate,
+the agent script, the dashboard, the landing-page animation, the README and this submission
+text. We chose the idea, the rules (share / ask / refuse, revoke) and the demo scene, and we
+reviewed every file and ran it end to end on Hedera testnet. Grok (xAI) generated the
+illustrations and the opening video clip; prompts are summarized in design/README.md.
 ```
 
 ## Partner prize: Hedera — how we used it
