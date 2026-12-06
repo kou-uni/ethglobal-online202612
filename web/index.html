@@ -110,7 +110,7 @@ function tryRender(s){
   const key=JSON.stringify([s.demo,s.demoBusy]);if(key===tryKey)return;tryKey=key;
   el.className="try on";
   el.innerHTML='<b>Try it — send an agent:</b>'+s.demo.map(d=>`<button data-a="${esc(d.agent)}" data-t="${esc(d.topic)}" ${s.demoBusy?"disabled":""}>${esc(TRY[d.topic]||d.agent)}</button>`).join("")+`<small>${s.demoBusy?"an agent is at the gate…":"real HBAR on Hedera testnet · revoke an agent below, then send it again"}</small>`;
-  el.querySelectorAll("button").forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await api("/api/demo",{agent:b.dataset.a,topic:b.dataset.t});if(r.error)alert(r.error)});
+  el.querySelectorAll("button").forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await api("/api/demo",{agent:b.dataset.a,topic:b.dataset.t});tryKey="";if(r.error)alert(r.error)});
 }
 async function tick(){
   const s=await api("/api/state");ownerId=s.owner||"0.0.mock";liveRender(s.live);
