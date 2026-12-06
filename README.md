@@ -2,6 +2,8 @@
 
 > ETHGlobal Agentic Markets (online, Dec 2026) · Start from Scratch · team: kou-uni, mintannn
 
+**▶ How it works (animation): https://kou-uni.github.io/ethglobal-online202612/**
+
 **Your AI companion learns who you are. Sekisho decides which other agents may read it, makes them pay per read, and lets you revoke them at any time.**
 
 ## The problem
