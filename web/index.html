@@ -10,8 +10,8 @@
 --ok:#8fc79a;--warn:#e7b85a;--no:#e2705e;--chip:#1a140a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Hiragino Mincho ProN","Yu Mincho",serif;background-image:radial-gradient(ellipse at 50% 0%,#1a120a 0%,#000 60%)}
-main{max-width:980px;margin:0 auto;padding:28px 16px 60px}
-header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
+header>div:first-child{flex:1 1 420px}header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
 h1{margin:0;font-size:34px;letter-spacing:.04em;color:var(--gold2)}h1 span{color:var(--shu)}
 .sub{color:var(--muted);margin:2px 0 0}
 .wallet{text-align:right}.wallet b{font-size:32px;color:var(--ok);font-variant-numeric:tabular-nums}
@@ -37,6 +37,26 @@ button.yes{border-color:var(--ok);color:var(--ok)}button.no{border-color:var(--n
 .agent.off .name{text-decoration:line-through;color:var(--muted)}
 .empty{color:var(--muted);padding:12px 0}
 .mock{background:var(--warn);color:#000;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;margin-left:8px;vertical-align:middle}
+.live{border:1px solid var(--line);background:var(--card);border-radius:4px;padding:18px 20px;margin-bottom:26px}
+.live h2{margin-bottom:4px}
+.scene{display:grid;grid-template-columns:1fr 1.4fr 1fr;align-items:end;gap:8px;position:relative}
+.who{text-align:center}.who img{width:100%;max-width:140px;mix-blend-mode:lighten;display:block;margin:0 auto}
+.who div{font-weight:700;color:var(--gold2);font-size:20px}
+.gw{position:relative;width:100%;max-width:210px;margin:0 auto}.gw img{position:relative;width:100%;display:block;mix-blend-mode:lighten}
+.bar{position:absolute;left:33.5%;top:64%;width:33%;height:9px;border-radius:2px;background:var(--accent);transform-origin:0 50%;transform:rotate(-90deg);transition:transform .6s,background .3s}
+.bar.down{transform:rotate(0)}.bar.red{background:var(--shu)}
+.coin{position:absolute;width:46px;top:35%;left:12%;opacity:0;mix-blend-mode:lighten;transition:left 1.4s ease-in-out,opacity .3s;pointer-events:none}
+.coin.fly{left:78%;opacity:1}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:16px}
+.st{border-top:4px solid var(--line);padding-top:8px;opacity:.35;transition:opacity .4s,border-color .4s}
+.st.on{opacity:1;border-color:var(--accent)}.st.ok{opacity:1;border-color:var(--ok)}.st.no{opacity:1;border-color:var(--no)}.st.skip{opacity:.6}
+.st b{display:block;font-size:14px;letter-spacing:.1em;color:var(--accent)}.st span{font-size:16px;overflow-wrap:anywhere}
+.st a{color:var(--accent)}
+.result{font-size:clamp(22px,3vw,30px);font-weight:700;margin-top:16px;min-height:40px}
+.result.ok{color:var(--ok)}.result.no{color:var(--no)}.result.warn{color:var(--warn)}
+.result .actions{display:inline-flex;margin-left:12px;vertical-align:middle}
+.idle{color:var(--muted);font-size:18px;padding:6px 0}
+@media (max-width:760px){.steps{grid-template-columns:1fr}.who div{font-size:16px}}
 .new{animation:flash 1.2s ease-out}@keyframes flash{from{background:color-mix(in srgb,var(--accent) 18%,var(--card))}}
 </style>
 </head>
@@ -44,11 +64,22 @@ button.yes{border-color:var(--ok);color:var(--ok)}button.no{border-color:var(--n
 <main>
   <header>
     <div>
-      <h1>Sekisho <span>関所</span> <span id="mock"></span></h1>
+      <h1>Sekisho <span id="mock"></span></h1>
       <p class="sub">The gate in front of everything your AI companion knows about you.</p>
     </div>
     <div class="wallet"><b id="earned">0 ℏ</b><small id="reads">earned from agents</small><small id="owner">Hedera testnet</small></div>
   </header>
+  <section class="live" id="live">
+    <h2>At the gate now</h2>
+    <div class="scene">
+      <div class="who"><img id="lvAgentImg" src="/assets/agent-courier.jpg" alt=""><div id="lvAgent">—</div></div>
+      <div class="gw"><div class="bar" id="lvBar"></div><img src="/assets/gate.jpg" alt="gate"></div>
+      <div class="who"><img src="/assets/you-misu.jpg" alt=""><div>You</div></div>
+      <img class="coin" id="lvCoin" src="/assets/coin.jpg" alt="">
+    </div>
+    <div class="steps" id="lvSteps"></div>
+    <div class="result" id="lvResult"><span class="idle">Waiting for an agent…</span></div>
+  </section>
   <div class="grid">
     <section>
       <h2>Who is asking</h2>
@@ -70,7 +101,7 @@ const hbar=t=>(t/1e8).toLocaleString(undefined,{maximumFractionDigits:4})+" ℏ"
 let seen=new Set(),first=true;
 async function api(p,b){return (await fetch(p,b?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}:{})).json()}
 async function tick(){
-  const s=await api("/api/state");
+  const s=await api("/api/state");ownerId=s.owner||"0.0.mock";liveRender(s.live);
   document.getElementById("mock").innerHTML=s.mock?'<span class="mock">MOCK PAYMENTS</span>':"";
   const paid=s.events.filter(e=>e.amount);
   document.getElementById("earned").textContent=hbar(paid.reduce((t,e)=>t+e.amount,0));
@@ -91,9 +122,59 @@ async function tick(){
   document.getElementById("agents").innerHTML=names.length?names.map(n=>{const off=s.revoked.includes(n);return `
     <div class="agent ${off?"off":""}"><span class="name">${esc(n)}</span><button onclick='revoke(${JSON.stringify(n)},${off})'>${off?"Restore":"Revoke"}</button></div>`}).join(""):'<div class="empty">—</div>';
 }
+// ---- live panel: walks through the stages one by one so the audience can follow ----
+const STEP_NAMES=["ASK","402 QUOTE","PAY ON HEDERA","VERIFY","RULE"];
+const IDX={asking:0,quoted:1,verifying:2,verified:3,rejected:3,answered:4,pending:4,approved:4,declined:4,refused:4,revoked:4};
+let lvCoinSeq=null,lvResKey=null,lvSeq=null,lvShown=-1,lvBusy=false,lvLast=null,ownerId="";
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function stepText(i,L){
+  if(i===0)return `${esc(L.agent)} wants your ${esc(L.label)}`;
+  if(L.stage==="refused"||L.stage==="revoked")return i<4?"skipped — no price quoted, no charge":(L.stage==="revoked"?"agent revoked":"refuse");
+  if(i===1)return `Price ${hbar(L.price)} → ${esc(ownerId)}<br>memo sekisho:${esc((L.nonce||"").slice(0,6))}…`;
+  if(i===2)return L.txId?`Paid · <a href="${L.receipt||"#"}" target="_blank" rel="noopener">${esc(L.txId)}</a>`:"waiting for payment…";
+  if(i===3)return L.stage==="rejected"?`Rejected: ${esc(L.reason||"")}`:"Mirror Node: SUCCESS<br>payee ✓ amount ✓ memo ✓ fresh ✓";
+  return {share:"share",ask:"ask me",refuse:"refuse"}[L.rule]||L.rule;
+}
+function paintStep(i,L){
+  const el=document.getElementById("lvSteps").children[i];
+  const skip=(L.stage==="refused"||L.stage==="revoked")&&i>0&&i<4;
+  el.className="st "+(skip?"skip":i===4||(i===3&&L.stage==="rejected")?(["answered","approved"].includes(L.stage)?"ok":L.stage==="pending"?"on":"no"):"on");
+  el.innerHTML=`<b>${i+1} · ${STEP_NAMES[i]}</b><span>${stepText(i,L)}</span>`;
+  const bar=document.getElementById("lvBar"),coin=document.getElementById("lvCoin");
+  if(i===1){bar.classList.add("down")}
+  if(i===2&&L.txId&&lvCoinSeq!==L.seq){lvCoinSeq=L.seq;coin.classList.remove("fly");void coin.offsetWidth;coin.classList.add("fly");setTimeout(()=>coin.classList.remove("fly"),1700)}
+  if(i===3&&L.stage!=="rejected")bar.classList.remove("down");
+  if(i===4||skip){if(L.stage==="refused"||L.stage==="revoked"){bar.classList.add("down","red")}}
+}
+function paintResult(L){
+  const r=document.getElementById("lvResult");
+  const m={answered:["ok",`Shared: “${esc(L.answer)}”`],approved:["ok",`You allowed: “${esc(L.answer)}”`],
+    pending:["warn",`Asking you… <span class="actions"><button class="yes" onclick="decide('${L.eventId}',true)">Allow</button>&nbsp;<button class="no" onclick="decide('${L.eventId}',false)">Deny</button></span>`],
+    declined:["no","You declined. Nothing was opened."],refused:["no","Refused by your rule — no charge."],
+    revoked:["no","Revoked agent — stopped before any price, no charge."],rejected:["no","Payment not accepted. Nothing was opened."]}[L.stage];
+  r.className="result "+(m?m[0]:"");r.innerHTML=m?m[1]:'<span class="idle">At the gate…</span>';
+}
+async function liveRender(L){
+  if(!L){if(lvSeq!==null){lvSeq=null;lvShown=-1;document.getElementById("lvSteps").innerHTML="";document.getElementById("lvResult").innerHTML='<span class="idle">Waiting for an agent…</span>';document.getElementById("lvAgent").textContent="—"}return}
+  lvLast=L;if(lvBusy)return;lvBusy=true;
+  try{
+    if(L.seq!==lvSeq){lvSeq=L.seq;lvShown=-1;
+      document.getElementById("lvSteps").innerHTML=STEP_NAMES.map(()=>'<div class="st"></div>').join("");
+      document.getElementById("lvResult").innerHTML='<span class="idle">At the gate…</span>';document.getElementById("lvResult").className="result";
+      document.getElementById("lvBar").className="bar";
+      document.getElementById("lvAgent").textContent=L.agent;
+      document.getElementById("lvAgentImg").src=/shop/i.test(L.agent)?"/assets/agent-merchant.jpg":"/assets/agent-courier.jpg"}
+    const L2=lvLast,target=IDX[L2.stage]??0;
+    const skip=L2.stage==="refused"||L2.stage==="revoked";
+    for(let i=Math.max(0,lvShown);i<=target;i++){
+      if(i>lvShown){paintStep(i,L2);lvShown=i;if(i<target)await sleep(skip?500:1100)} else paintStep(i,L2);
+    }
+    if((target===4||L2.stage==="rejected")&&lvResKey!==L2.seq+L2.stage){lvResKey=L2.seq+L2.stage;paintResult(L2)}
+  }finally{lvBusy=false}
+}
 async function decide(id,approve){await api("/api/decide",{id,approve});tick()}
 async function revoke(agent,restore){await api("/api/revoke",{agent,restore});tick()}
-tick();setInterval(tick,1500);
+tick();setInterval(tick,800);
 </script>
 </body>
 </html>
