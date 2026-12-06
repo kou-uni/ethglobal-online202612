@@ -64,6 +64,18 @@ npm run agent -- "Trip Planner" travel
 
 `MOCK_PAY=1` runs everything without Hedera (marked MOCK on the dashboard).
 
+## Proof on Hedera testnet
+
+- Owner (payee): `0.0.11760773` · outside agent (payer): `0.0.11761183`
+- Paid read, settled and verified: [`0.0.11761183@1796554825.495226588`](https://hashscan.io/testnet/transaction/0.0.11761183%401796554825.495226588)
+
+## AI tool usage
+
+Built with Claude Code (Anthropic) as a pair programmer.
+- The team chose the idea, the scene and the rules (share / ask / refuse, revoke).
+- Claude Code drafted `README.md`, `docs/design.md`, and the first version of every file in `src/`, `scripts/` and `web/`. The team reviewed and ran them on Hedera testnet.
+- Planning artifacts are in `docs/design.md`.
+
 ## Status
 
 Works end to end on Hedera testnet: 402 quote → HBAR transfer → Mirror Node verification (payee, amount, memo bound to the quote, no reuse) → share / ask / refuse → revoke.
