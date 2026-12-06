@@ -12,32 +12,34 @@
 :root{--bg:#000;--ink:#efe6d2;--muted:#a8997a;--gold:#d8b25a;--gold2:#f1d48a;--shu:#d2492f;--ok:#8fc79a;--warn:#e7b85a;--no:#e2705e;--line:#3b3222;--paper:#2a1d10}
 *{box-sizing:border-box}
 html,body{background:var(--bg);color:var(--ink)}
-body{margin:0;font:15px/1.6 "Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif}
+body{margin:0;font:17px/1.6 "Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif}
 main{max-width:1040px;margin:0 auto;padding:28px 16px 48px}
-h1{font-size:30px;margin:0;letter-spacing:.06em;color:var(--gold2)}h1 small{font-size:16px;color:var(--muted);margin-left:10px;letter-spacing:.2em}
-.lead{color:var(--muted);margin:4px 0 18px}
+.brand{font-size:18px;color:var(--gold);letter-spacing:.12em;margin:0 0 6px}.brand small{color:var(--muted);margin-left:8px;letter-spacing:.25em}
+h1{font-size:clamp(26px,4.2vw,40px);line-height:1.3;margin:0;color:var(--gold2)}
+.lead{color:var(--ink);font-size:clamp(17px,2vw,20px);margin:10px 0 22px}.lead span{display:block;color:var(--muted);font-size:.9em}
 .stage{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:radial-gradient(ellipse at 50% 30%,#1a120a 0%,#000 70%)}
 svg{display:block;width:100%;height:auto}
 svg text{font-family:"Noto Serif JP","Hiragino Mincho ProN",serif}
 svg image{mix-blend-mode:lighten}
-.cap{display:grid;grid-template-columns:auto 1fr;gap:2px 16px;align-items:baseline;margin:18px 2px 12px;min-height:80px}
-.num{font-size:34px;font-weight:700;color:var(--shu);grid-row:span 2;font-variant-numeric:tabular-nums}
-.en{font-size:19px;font-weight:600;color:var(--gold2)}.ja{color:var(--muted)}
-.ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cap{display:grid;grid-template-columns:auto 1fr;gap:2px 16px;align-items:baseline;margin:18px 2px 12px;min-height:96px}
+.num{font-size:48px;font-weight:700;color:var(--shu);grid-row:span 2;font-variant-numeric:tabular-nums}
+.en{font-size:clamp(21px,2.6vw,28px);font-weight:600;color:var(--gold2);line-height:1.35}.ja{color:var(--muted);font-size:clamp(16px,1.8vw,19px)}
+.ctrl{margin-bottom:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 button{font:inherit;font-weight:600;border-radius:4px;border:1px solid var(--gold);background:transparent;color:var(--gold2);padding:6px 16px;cursor:pointer;min-height:40px}
 button:hover{background:#1a140a}
 .dots{display:flex;gap:7px;margin-left:auto}
 .dots i{width:10px;height:10px;transform:rotate(45deg);background:var(--line);cursor:pointer}
 .dots i.on{background:var(--shu)}
-footer{color:var(--muted);font-size:13px;margin-top:24px}
+footer{color:var(--muted);font-size:14px;margin-top:24px}
 footer a{color:var(--gold)}
 </style>
 </head>
 <body>
 <main>
-  <h1>Sekisho <small>関所</small></h1>
-  <p class="lead">A toll gate for your AI self. Other agents pay per read on Hedera — you decide, and you can revoke.<br>AI の相棒が覚えた「あなた」の前に立つ関所。</p>
-  <div class="stage"><svg id="svg" role="img" aria-label="Animated flow of Sekisho"></svg></div>
+  <p class="brand">Sekisho <small>関所</small></p>
+  <h1>Get paid when AI agents read about you — only what you allow, revocable anytime.</h1>
+  <p class="lead">Agents pay per read on Hedera. Your rule shares, asks you, or refuses.
+    <span>AI が覚えた「あなた」を、許した分だけ、読まれるたびに有料で渡す。いつでも取り消せる。</span></p>
   <div class="cap" aria-live="polite"><div class="num" id="num">1</div><div class="en" id="en"></div><div class="ja" id="ja"></div></div>
   <div class="ctrl">
     <button id="prev" aria-label="Previous step">◀</button>
@@ -45,6 +47,7 @@ footer a{color:var(--gold)}
     <button id="next" aria-label="Next step">▶</button>
     <div class="dots" id="dots"></div>
   </div>
+  <div class="stage"><svg id="svg" role="img" aria-label="Animated flow of Sekisho"></svg></div>
   <footer>Hedera testnet · payments verified on the Mirror Node · built from scratch for ETHGlobal Agentic Markets 2026 ·
     illustrations generated with Grok · <a href="https://github.com/kou-uni/ethglobal-online202612">GitHub</a></footer>
 </main>
@@ -59,11 +62,11 @@ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 // ---------- layouts (viewBox units) ----------
 const LAYOUT={
   wide:{vb:[960,730],agent:[130,215,230],gate:[480,200,300],checks:[150,445,"list"],vault:[480,440,200,"right"],you:[835,185,220],
-    youText:[745,320],ledger:[480,640,480],
+    youText:[722,320],ledger:[480,640,480],
     pA:[230,248],pGi:[418,248],pGo:[545,248],pP:[722,248],coinA:[130,250],coinL:[480,622],coinP:[835,200]},
-  tall:{vb:[440,1270],agent:[220,95,170],gate:[220,335,260],checks:[220,490,"line"],vault:[290,615,220,"left"],you:[220,830,180],
-    youText:[120,940],ledger:[220,1190,420],
-    pA:[220,212],pGi:[220,300],pGo:[220,470],pP:[220,735],coinA:[220,120],coinL:[220,1172],coinP:[220,810]}
+  tall:{vb:[440,1320],agent:[220,95,170],gate:[220,335,260],checks:[220,490,"line"],vault:[290,615,220,"left"],you:[220,830,180],
+    youText:[120,940],ledger:[220,1240,420],
+    pA:[220,212],pGi:[220,300],pGo:[220,470],pP:[220,735],coinA:[220,120],coinL:[220,1222],coinP:[220,810]}
 };
 let L,S={};
 
@@ -71,7 +74,8 @@ function build(){
   L=innerWidth<640?LAYOUT.tall:LAYOUT.wide;
   svg.innerHTML="";svg.setAttribute("viewBox",`0 0 ${L.vb[0]} ${L.vb[1]}`);
   const gold=C("--gold"),gold2=C("--gold2"),muted=C("--muted"),ink=C("--ink");
-  const T=(x,y,t,o={},p=svg)=>{const {fill,...rest}=o;return el("text",{x,y,"font-size":13,style:`fill:${fill||ink}`,...rest},p,t)};
+  const F=L===LAYOUT.wide?1.3:1.45;
+  const T=(x,y,t,o={},p=svg)=>{const {fill,...rest}=o;const fs=Math.round((rest["font-size"]||13)*F);return el("text",{x,y,style:`fill:${fill||ink}`,...rest,"font-size":fs},p,t)};
 
   // gate with halo; the barrier sits under the gate image so it hides in the left post when raised
   const [gx,gy,gs]=L.gate;
@@ -98,48 +102,48 @@ function build(){
     const y0=vy-vs/2+rows[i][0]*vs,h=(rows[i][1]-rows[i][0])*vs;
     const r=el("rect",{x:vx-vs*0.34,y:y0,width:vs*0.68,height:h,rx:2,fill:"none",stroke:"none","stroke-width":2.5});
     const lx=side==="right"?vx+vs*0.38:vx-vs*0.38,anchor=side==="right"?"start":"end";
-    T(lx,y0+h/2-1,t,{"text-anchor":anchor,"font-size":12});
-    const s=T(lx,y0+h/2+14,"locked",{"text-anchor":anchor,"font-size":11,fill:muted});
+    const lt=T(lx,y0+h/2+6,t+" ",{"text-anchor":anchor,"font-size":12});
+    const s=el("tspan",{style:`fill:${muted}`},lt,"· locked");
     S.drawers[k]={r,s}});
 
   // checks
   const [cx,cy,mode]=L.checks;S.checks=[];
   S.checkTitle=T(cx,cy-22,"Mirror Node check",{"font-size":12,fill:muted,opacity:0});
   if(mode==="list")["payee is you","amount ≥ price","memo matches this quote","never used before"].forEach((t,i)=>{
-    const g=el("g",{opacity:0});T(cx,cy+i*22,"✓",{fill:C("--ok"),"font-weight":700},g);T(cx+18,cy+i*22,t,{},g);S.checks.push(g)});
-  else ["payee","amount","memo","fresh"].forEach((t,i)=>{const g=el("g",{opacity:0});T(cx-150+i*80,cy,"✓ "+t,{fill:C("--ok"),"font-size":12},g);S.checks.push(g)});
+    const g=el("g",{opacity:0});T(cx,cy+i*28,"✓",{fill:C("--ok"),"font-weight":700},g);T(cx+22,cy+i*28,t,{},g);S.checks.push(g)});
+  else ["payee","amount","memo","fresh"].forEach((t,i)=>{const g=el("g",{opacity:0});T(cx-180+i*92,cy,"✓ "+t,{fill:C("--ok"),"font-size":12},g);S.checks.push(g)});
 
   // you, behind the misu blind
   const [ux,uy,us]=L.you;
   img("you-misu",ux,uy,us);
   const [tx,ty]=L.youText;
   T(tx,ty,"You",{"font-size":14,"font-weight":700,fill:gold2});
-  S.earned=T(tx+180,ty,"0.00 ℏ",{"text-anchor":"end","font-size":14,"font-weight":700,fill:C("--ok")});
-  S.lines=[0,1].map(i=>T(tx,ty+24+i*20,"",{"font-size":12}));
+  S.earned=T(tx+220,ty,"0.00 ℏ",{"text-anchor":"end","font-size":14,"font-weight":700,fill:C("--ok")});
+  S.lines=[0,1].map(i=>T(tx,ty+28+i*24,"",{"font-size":12}));
   S.prompt=el("g",{opacity:0});
-  T(tx,ty+74,"Shop Bot wants your budget",{"font-size":12,"font-weight":600},S.prompt);
-  el("rect",{x:tx,y:ty+84,width:80,height:28,rx:3,fill:"none",stroke:C("--ok")},S.prompt);
-  T(tx+40,ty+103,"Allow",{"text-anchor":"middle","font-size":12,fill:C("--ok"),"font-weight":700},S.prompt);
-  S.deny=el("rect",{x:tx+92,y:ty+84,width:80,height:28,rx:3,fill:"none",stroke:C("--no")},S.prompt);
-  T(tx+132,ty+103,"Deny",{"text-anchor":"middle","font-size":12,fill:C("--no"),"font-weight":700},S.prompt);
+  T(tx,ty+86,"Shop Bot wants your budget",{"font-size":12,"font-weight":600},S.prompt);
+  el("rect",{x:tx,y:ty+98,width:100,height:34,rx:3,fill:"none",stroke:C("--ok")},S.prompt);
+  T(tx+50,ty+121,"Allow",{"text-anchor":"middle","font-size":12,fill:C("--ok"),"font-weight":700},S.prompt);
+  S.deny=el("rect",{x:tx+112,y:ty+98,width:100,height:34,rx:3,fill:"none",stroke:C("--no")},S.prompt);
+  T(tx+162,ty+121,"Deny",{"text-anchor":"middle","font-size":12,fill:C("--no"),"font-weight":700},S.prompt);
   S.revoke=el("g",{opacity:0});
-  S.revName=T(tx,ty+140,"Trip Planner",{"font-size":12},S.revoke);
-  S.revBtn=el("rect",{x:tx+100,y:ty+124,width:80,height:24,rx:3,fill:"none",stroke:gold},S.revoke);
-  S.revTxt=T(tx+140,ty+140,"Revoke",{"text-anchor":"middle","font-size":11,"font-weight":700,fill:gold2},S.revoke);
+  S.revName=T(tx,ty+168,"Trip Planner",{"font-size":12},S.revoke);
+  S.revBtn=el("rect",{x:tx+120,y:ty+148,width:100,height:30,rx:3,fill:"none",stroke:gold},S.revoke);
+  S.revTxt=T(tx+170,ty+168,"Revoke",{"text-anchor":"middle","font-size":11,"font-weight":700,fill:gold2},S.revoke);
   S.tap=el("circle",{r:18,fill:C("--shu"),opacity:0});
 
   // ledger scroll (Hedera)
   const [lx,ly,ls]=L.ledger;
   img("ledger-scroll",lx,ly,ls);
   const x0=lx-ls/2+ls*0.27;
-  T(x0,ly-ls/2+ls*0.40,"Hedera testnet",{"font-size":12,"font-weight":700,fill:"#4a2f9c"});
-  S.rows=[0,1].map(i=>el("text",{x:x0,y:ly-ls/2+ls*(0.47+i*0.06),"font-size":L===LAYOUT.wide?11:10,"font-family":"ui-monospace,Menlo,monospace",style:`fill:${C("--paper")}`,"font-weight":600},svg,""));
+  T(x0,ly-ls/2+ls*0.39,"Hedera testnet",{"font-size":12,"font-weight":700,fill:"#4a2f9c"});
+  S.rows=[0,1].map(i=>el("text",{x:x0,y:ly-ls/2+ls*(0.47+i*0.06),"font-size":L===LAYOUT.wide?14:13,"font-family":"ui-monospace,Menlo,monospace",style:`fill:${C("--paper")}`,"font-weight":600},svg,""));
 
   // moving things: letter + label, koban coin
   S.packet=el("g",{opacity:0});
-  S.pRect=el("rect",{rx:3,height:34,y:-17,fill:"rgba(0,0,0,.82)",stroke:gold},S.packet);
-  S.pImg=el("image",{href:"assets/letter.jpg",x:0,y:-16,width:32,height:32},S.packet);
-  S.pText=el("text",{y:5,"font-size":13,"font-weight":600,style:`fill:${gold2}`},S.packet,"");
+  S.pRect=el("rect",{rx:3,height:44,y:-22,fill:"rgba(0,0,0,.82)",stroke:gold},S.packet);
+  S.pImg=el("image",{href:"assets/letter.jpg",x:0,y:-20,width:40,height:40},S.packet);
+  S.pText=el("text",{y:7,"font-size":18,"font-weight":600,style:`fill:${gold2}`},S.packet,"");
   S.coin=el("g",{opacity:0});el("image",{href:"assets/coin.jpg",x:-26,y:-26,width:52,height:52},S.coin);
 }
 
@@ -154,50 +158,50 @@ const lerp=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];
 function setAgent(name){S.agentName.textContent=name;S.agentImg.setAttribute("href",`assets/${name==="Shop Bot"?"agent-merchant":"agent-courier"}.jpg`)}
 async function send(text,from,to,id,color){
   S.pText.textContent=text;S.pText.setAttribute("style",`fill:${color||C("--gold2")}`);
-  const tw=S.pText.getComputedTextLength()+56;
+  const tw=S.pText.getComputedTextLength()+66;
   S.pRect.setAttribute("x",-tw/2);S.pRect.setAttribute("width",tw);S.pRect.setAttribute("stroke",color||C("--gold"));
-  S.pImg.setAttribute("x",-tw/2+4);S.pText.setAttribute("x",-tw/2+42);
+  S.pImg.setAttribute("x",-tw/2+4);S.pText.setAttribute("x",-tw/2+50);
   at(S.packet,from);S.packet.setAttribute("opacity",1);
   await tween(1100,k=>at(S.packet,lerp(from,to,k)),id);await wait(900,id);S.packet.setAttribute("opacity",0)}
 async function pay(id,row,amount,earned){
   at(S.coin,L.coinA);S.coin.setAttribute("opacity",1);
   await tween(1000,k=>at(S.coin,lerp(L.coinA,L.coinL,k)),id);
-  S.rows[row].textContent=`${amount} ℏ  0.0.11761183 → 0.0.11760773  SUCCESS`;
+  S.rows[row].textContent=`${amount} ℏ  0.0.11761183 → you  SUCCESS`;
   await wait(500,id);
   await tween(1000,k=>at(S.coin,lerp(L.coinL,L.coinP,k)),id);
   S.coin.setAttribute("opacity",0);S.earned.textContent=earned}
-const open=(k,state,color)=>{S.drawers[k].r.setAttribute("stroke",color);S.drawers[k].s.textContent=state;S.drawers[k].s.setAttribute("style",`fill:${color}`)};
+const open=(k,state,color)=>{S.drawers[k].r.setAttribute("stroke",color);S.drawers[k].s.textContent="· "+state;S.drawers[k].s.setAttribute("style",`fill:${color}`)};
 async function tap(target,id){const b=target.getBBox();S.tap.setAttribute("cx",b.x+b.width/2);S.tap.setAttribute("cy",b.y+b.height/2);
   await tween(500,k=>S.tap.setAttribute("opacity",.6*(1-k)),id)}
 
 // ---------- the story ----------
 const STEPS=[
- {en:"An outside agent wants to know you",ja:"よそのエージェントが、あなたの好みを聞きに来る",
+ {en:"An agent asks about you",ja:"よそのエージェントが、あなたのことを聞きに来る",
   run:async id=>{setAgent("Trip Planner");await send("What trip would they like?",L.pA,L.pGi,id)}},
- {en:"The gate answers: 402 Payment Required",ja:"関所は「402 支払いが必要」と、値段と払い先を返す",
+ {en:"The gate: “402 — pay first”",ja:"関所が値段と払い先を返す",
   run:async id=>{await send("402 · 0.01 ℏ → 0.0.11760773",L.pGi,L.pA,id,C("--warn"))}},
- {en:"The agent pays on Hedera testnet",ja:"エージェントが Hedera testnet で HBAR を送る",
+ {en:"The agent pays on Hedera",ja:"エージェントが HBAR で支払う",
   run:async id=>{await pay(id,0,"0.01","0.01 ℏ")}},
- {en:"The gate checks the receipt on the Mirror Node",ja:"関所が Mirror Node で、宛先・金額・メモ・使い回しを確かめる",
+ {en:"The gate verifies the payment",ja:"関所が支払いを台帳で確かめる",
   run:async id=>{if(L.checks[2]==="list")S.checkTitle.setAttribute("opacity",1);for(const r of S.checks){await wait(380,id);r.setAttribute("opacity",1)}await wait(600,id)}},
- {en:"Your rule says Travel → share. Only that one drawer is opened",ja:"あなたのルールは「旅行＝渡す」。その引き出し1つだけを、あなたの鍵で開ける",
+ {en:"Rule “share”: one drawer opens",ja:"「渡す」の引き出し1つだけ開く",
   run:async id=>{open("travel","open",C("--ok"));await wait(500,id);
    await send("“Quiet old towns. No crowds.”",L.pGi,L.pA,id,C("--ok"));S.lines[0].textContent="Trip Planner: shared"}},
- {en:"Budget is “ask me”. You are asked, and you say no",ja:"予算は「本人に聞く」。御簾の向こうのあなたに届き、断る",
+ {en:"Rule “ask me”: you say no",ja:"「本人に聞く」— あなたが断る",
   run:async id=>{S.checks.forEach(r=>r.setAttribute("opacity",0));S.checkTitle.setAttribute("opacity",0);
    setAgent("Shop Bot");await send("Monthly budget?",L.pA,L.pGi,id);
    await pay(id,1,"0.05","0.06 ℏ");open("budget","asking…",C("--warn"));
    await send("asking the owner",L.pGo,L.pP,id,C("--warn"));S.prompt.setAttribute("opacity",1);await wait(900,id);
    await tap(S.deny,id);S.prompt.setAttribute("opacity",0);open("budget","declined",C("--no"));
    S.lines[1].textContent="Shop Bot: declined";await send("declined",L.pGi,L.pA,id,C("--no"))}},
- {en:"You revoke Trip Planner. Its next request stops at the gate — no payment taken",ja:"Trip Planner を取り消す。次に来ても関所で止まり、お金も取らない",
+ {en:"Revoked: stopped at the gate, no charge",ja:"取り消すと、関所で止まる",
   run:async id=>{S.revoke.setAttribute("opacity",1);await wait(700,id);await tap(S.revBtn,id);
    S.revTxt.textContent="Revoked";S.revName.setAttribute("text-decoration","line-through");
    S.barrierBar.setAttribute("fill",C("--shu"));const [bx,by]=S.barrierPivot;
    await tween(700,k=>S.barrier.setAttribute("transform",`translate(${bx},${by}) rotate(${-90*(1-k)})`),id);
    setAgent("Trip Planner");await send("What trip would they like?",L.pA,L.pGi,id);
    await send("403 · revoked",L.pGi,L.pA,id,C("--no"))}},
- {en:"Your AI self, behind your gate. Paid per read. Revocable.",ja:"あなたの AI の自分像は、あなたの関所の向こう側に。読むたびに支払い、いつでも取り消せる",
+ {en:"Paid per read. Yours to revoke.",ja:"読まれるたびに支払われ、いつでも取り消せる",
   run:async id=>{await wait(3500,id)}},
 ];
 
